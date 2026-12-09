@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: `%s · ${site.name}`,
   },
   description: site.tagline,
-  icons: { icon: "/brand/logo.svg" },
+  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/brand/logo.svg` },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
