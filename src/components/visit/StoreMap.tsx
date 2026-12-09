@@ -1,12 +1,13 @@
 import Image from "next/image";
-import { site } from "@/lib/data";
-import { fullAddress, mapsSearchUrl } from "./location";
+import { info } from "@/i18n/messages/info";
+import { getCatalog } from "@/i18n/server";
+import { fullAddress, mapsSearchUrl, streetName } from "./location";
 
 // Illustrated street map in the brand palette. Purely decorative (no tiles, no API key);
 // the real map opens in Google Maps through the link in the corner card.
 const xs = [-20, 90, 260, 560, 730, 820];
 const ys = [-20, 140, 270, 445, 610, 740, 820];
-const MAIN_Y = 445; // شارع الياسمين
+const MAIN_Y = 445; // Jasmine Street, where the store is
 const park = { x0: 260, x1: 560, y0: 445, y1: 610 };
 
 const blocks = xs.slice(0, -1).flatMap((x0, i) =>
@@ -23,14 +24,18 @@ const trees: [number, number, number][] = [
   [300, 490, 13], [330, 520, 10], [295, 565, 12], [520, 488, 12], [490, 520, 9], [525, 570, 13], [355, 578, 9], [460, 582, 10], [410, 492, 8],
 ];
 
-export default function StoreMap({ className = "" }: { className?: string }) {
+// The illustration itself is a map, so it keeps the same orientation in both languages;
+// only the overlays (compass, info card) follow the reading direction.
+export default async function StoreMap({ className = "" }: { className?: string }) {
+  const { lang, site } = await getCatalog();
+  const t = info[lang];
   return (
     <div id="map" className={`relative scroll-mt-28 overflow-hidden rounded-[22px] bg-[#EFE2D1] md:rounded-[28px] ${className}`}>
       <svg
         viewBox="0 0 800 800"
         preserveAspectRatio="xMidYMid slice"
         role="img"
-        aria-label={`خريطة توضيحية: المتجر في ${site.address}، ${site.landmark}`}
+        aria-label={t.visit.map.label(site.address, site.landmark)}
         className="absolute inset-0 size-full"
       >
         <rect width="800" height="800" fill="#EFE2D1" />
@@ -70,15 +75,15 @@ export default function StoreMap({ className = "" }: { className?: string }) {
         {/* Labels */}
         <g fontWeight="600" textAnchor="middle">
           <text x="640" y={MAIN_Y + 6} fontSize="17" fill="#8F7A6C">
-            {site.address.split("،")[0]}
+            {streetName(lang)}
           </text>
           <text x="410" y="545" fontSize="16" fill="#6F7F4E">
-            حديقة الياسمين
+            {t.visit.map.park}
           </text>
         </g>
       </svg>
 
-      {/* Pin */}
+      {/* Pin (centered with physical offsets on purpose: it marks a point on the map) */}
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2">
         <span className="absolute -left-3 -top-3 size-6 animate-ping rounded-full bg-red/30" />
         <span className="absolute -left-[7px] -top-[7px] size-3.5 rounded-full border-2 border-white bg-red shadow" />
@@ -107,14 +112,14 @@ export default function StoreMap({ className = "" }: { className?: string }) {
           <div className="hidden min-w-0 flex-1 items-center gap-3 md:flex">
             <Image src="/brand/logo.svg" alt="" width={44} height={44} className="size-11 flex-none object-contain" />
             <div className="flex min-w-0 flex-col">
-              <strong dir="ltr" className="text-right font-display text-lg font-bold leading-tight">
+              <strong dir="ltr" className="text-start font-display text-lg font-bold leading-tight rtl:text-right">
                 {site.name}
               </strong>
-              <span className="text-sm leading-6 text-body">{fullAddress}</span>
+              <span className="text-sm leading-6 text-body">{fullAddress(lang)}</span>
             </div>
           </div>
           <a
-            href={mapsSearchUrl}
+            href={mapsSearchUrl(lang)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 flex-none items-center gap-2 rounded-full bg-red px-4 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(110,30,20,0.6)] hover:bg-red-deep md:px-5"
@@ -122,8 +127,8 @@ export default function StoreMap({ className = "" }: { className?: string }) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
             </svg>
-            افتح في خرائط Google
-            <span className="sr-only">(يفتح في نافذة جديدة)</span>
+            {t.visit.map.open}
+            <span className="sr-only">{t.newWindow}</span>
           </a>
         </div>
       </div>

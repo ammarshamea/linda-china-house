@@ -23,7 +23,7 @@ export default function Faq({ items, defaultOpen = 0 }: { items: FaqItem[]; defa
                 aria-expanded={expanded}
                 aria-controls={panelId}
                 onClick={() => setOpen(expanded ? -1 : i)}
-                className="flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-right text-[15px] font-semibold text-ink hover:text-red focus-visible:outline-offset-[-3px] md:min-h-16 md:gap-3 md:px-[22px] md:text-[17px]"
+                className="flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-start text-[15px] font-semibold text-ink hover:text-red focus-visible:outline-offset-[-3px] md:min-h-16 md:gap-3 md:px-[22px] md:text-[17px]"
               >
                 {item.q}
                 <span aria-hidden="true" className="flex size-[26px] flex-none items-center justify-center rounded-full bg-red-soft text-red md:size-7">

@@ -2,26 +2,36 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Breadcrumb from "@/components/about/Breadcrumb";
+import { Accent, AccentPair, Fit } from "@/components/about/bilingual";
 import CopyAddressButton from "@/components/visit/CopyAddressButton";
 import OpenStatus from "@/components/visit/OpenStatus";
 import StoreMap from "@/components/visit/StoreMap";
 import { fullAddress, mapsDirectionsUrl } from "@/components/visit/location";
-import { categoryBySlug, img, site } from "@/lib/data";
+import { localePath } from "@/i18n/config";
+import { common } from "@/i18n/messages/common";
+import { info } from "@/i18n/messages/info";
+import { getCatalog } from "@/i18n/server";
+import { catalog, img } from "@/lib/data";
 
-export const metadata: Metadata = {
-  title: "زورونا",
-  description: `عنوان ${site.name} وساعات العمل وطريقة الوصول: ${site.address}، ${site.landmark}.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang, site } = await getCatalog();
+  const t = info[lang].visit.meta;
+  return { title: t.title, description: t.description(site.name, site.address, site.landmark) };
+}
 
-const shelf = ["mochi-sweets", "noodles", "drinks-dairy", "decorations"]
-  .map((slug) => categoryBySlug(slug))
-  .filter((c) => c !== undefined);
+const shelfSlugs = ["mochi-sweets", "noodles", "drinks-dairy", "decorations"];
 
-const hours = [...site.hours, { days: "العطل الرسمية", time: site.holidayHours }];
+/** Chinese name on the store sign, the same in both languages. */
+const signName = catalog("zh").site.localName;
 
 const cardIcon = "flex size-[42px] flex-none items-center justify-center rounded-full bg-red-soft text-red md:size-12";
 
-export default function VisitPage() {
+export default async function VisitPage() {
+  const { lang, site, categoryBySlug } = await getCatalog();
+  const t = info[lang].visit;
+  const shelf = shelfSlugs.map((slug) => categoryBySlug(slug)).filter((c) => c !== undefined);
+  const hours = [...site.hours, { days: t.hours.holidays, time: site.holidayHours }];
+
   return (
     <>
       {/* Page title */}
@@ -31,19 +41,18 @@ export default function VisitPage() {
           alt=""
           width={360}
           height={360}
-          className="pointer-events-none absolute -top-[70px] left-[60px] hidden size-[360px] opacity-[0.08] md:block"
+          className="pointer-events-none absolute -top-[70px] end-[60px] hidden size-[360px] opacity-[0.08] md:block"
         />
         <div className="relative mx-auto flex max-w-[1280px] flex-col gap-2 px-5 pb-7 pt-6 md:gap-3.5 md:px-12 md:pb-14 md:pt-12">
-          <Breadcrumb current="زورونا" />
+          <Breadcrumb current={common[lang].nav.visit} />
           <h1 className="font-display text-[34px] font-bold leading-[1.3] md:text-[52px]">
-            زورونا{" "}
+            {t.title}{" "}
             <span className="text-[22px] text-red md:text-[32px]">
-              · <span lang="zh">欢迎光临</span>
+              · <Accent lang={lang}>{t.accent}</Accent>
             </span>
           </h1>
           <p className="max-w-[640px] text-[15px] leading-[1.7] text-body md:text-lg md:leading-[1.8]">
-            تعال وتذوّق بنفسك<span className="hidden md:inline">، الرفوف مليئة بالنكهات</span>، ونحن بانتظارك
-            <span className="hidden md:inline"> لنساعدك في الاختيار</span>.
+            <Fit text={t.intro} />
           </p>
         </div>
       </section>
@@ -53,22 +62,23 @@ export default function VisitPage() {
         <figure className="relative aspect-[16/10] overflow-hidden rounded-[22px] bg-night md:aspect-[21/9] md:rounded-[32px]">
           <Image
             src="/brand/store.webp"
-            alt="واجهة المتجر ولافتته 琳达的中国之家"
+            alt={info[lang].storeAlt(signName)}
             fill
             priority
             sizes="(min-width: 1280px) 1184px, 100vw"
             className="object-cover object-[50%_45%]"
           />
-          <figcaption className="absolute inset-x-2.5 bottom-2.5 rounded-[14px] bg-white px-3 py-2.5 text-[13px] leading-[1.6] text-body md:bottom-6 md:left-auto md:right-6 md:flex md:max-w-[460px] md:flex-col md:gap-1 md:rounded-[20px] md:px-[22px] md:py-[18px] md:text-[15px] md:leading-[1.7] md:shadow-[0_16px_40px_-16px_rgba(40,10,5,0.5)]">
+          <figcaption className="absolute inset-x-2.5 bottom-2.5 rounded-[14px] bg-white px-3 py-2.5 text-[13px] leading-[1.6] text-body md:bottom-6 md:end-auto md:start-6 md:flex md:max-w-[460px] md:flex-col md:gap-1 md:rounded-[20px] md:px-[22px] md:py-[18px] md:text-[15px] md:leading-[1.7] md:shadow-[0_16px_40px_-16px_rgba(40,10,5,0.5)]">
             <strong className="text-ink md:font-display md:text-[22px] md:font-bold">
-              هكذا تجدنا<span className="md:hidden">:</span>
-            </strong>{" "}
+              {t.findUs.title}
+              <span className="md:hidden">{t.findUs.colon}</span>
+            </strong>
             <span>
-              <span className="hidden md:inline">ابحث عن </span>الفوانيس الحمراء واللافتة<span className="hidden md:inline"> العمودية</span>{" "}
+              <Fit text={t.findUs.before} />
               <span lang="zh" className="font-semibold text-red">
-                琳达的中国之家
+                {t.findUs.sign(signName)}
               </span>
-              <span className="hidden md:inline"> بجانب الباب الزجاجي.</span>
+              <Fit text={t.findUs.after} />
             </span>
           </figcaption>
         </figure>
@@ -87,7 +97,7 @@ export default function VisitPage() {
                   </svg>
                 </span>
                 <div className="flex flex-col gap-0.5">
-                  <h2 className="text-base font-bold md:font-display md:text-2xl">العنوان</h2>
+                  <h2 className="text-base font-bold md:font-display md:text-2xl">{t.address.title}</h2>
                   <p className="text-sm text-body md:hidden">{site.address}</p>
                 </div>
               </div>
@@ -96,10 +106,13 @@ export default function VisitPage() {
                 <br />
                 {site.area}
               </address>
-              <p className="text-sm leading-[1.7] text-muted md:text-[15px]">علامة مميزة: {site.landmark}</p>
+              <p className="text-sm leading-[1.7] text-muted md:text-[15px]">
+                {t.address.landmark}
+                {site.landmark}
+              </p>
               <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
                 <a
-                  href={mapsDirectionsUrl}
+                  href={mapsDirectionsUrl(lang)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-red px-[22px] text-[15px] font-semibold text-white hover:bg-red-deep"
@@ -107,10 +120,10 @@ export default function VisitPage() {
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 11l18-8-8 18-2-8z" />
                   </svg>
-                  احصل على الاتجاهات
-                  <span className="sr-only">(يفتح خرائط Google في نافذة جديدة)</span>
+                  {t.address.directions}
+                  <span className="sr-only">{t.address.directionsNote}</span>
                 </a>
-                <CopyAddressButton address={fullAddress} />
+                <CopyAddressButton address={fullAddress(lang)} />
               </div>
             </div>
 
@@ -123,7 +136,7 @@ export default function VisitPage() {
                       <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" />
                     </svg>
                   </span>
-                  <h2 className="text-base font-bold md:font-display md:text-2xl">ساعات العمل</h2>
+                  <h2 className="text-base font-bold md:font-display md:text-2xl">{t.hours.title}</h2>
                 </div>
                 <OpenStatus />
               </div>
@@ -139,18 +152,19 @@ export default function VisitPage() {
                 ))}
               </dl>
               <p className="hidden text-sm text-muted md:block">
-                قد تتغيّر الساعات في الأعياد، تابعونا على{" "}
+                {t.hours.noteBefore}
                 <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-red underline-offset-4 hover:underline">
-                  إنستغرام
+                  {t.hours.noteLink}
+                  <span className="sr-only"> {info[lang].newWindow}</span>
                 </a>
-                .
+                {t.hours.noteAfter}
               </p>
             </div>
 
             {/* Phone + parking */}
             <dl className="grid grid-cols-2 gap-3 rounded-[20px] border border-line bg-white px-[18px] py-4 md:gap-4 md:rounded-3xl md:px-7 md:py-6">
               <div className="flex flex-col gap-0.5 md:gap-1">
-                <dt className="text-[13px] text-muted md:text-sm">الهاتف</dt>
+                <dt className="text-[13px] text-muted md:text-sm">{t.phone}</dt>
                 <dd>
                   <a href={site.phoneHref} dir="ltr" className="inline-flex min-h-11 items-center text-[15px] font-bold text-ink hover:text-red md:text-[17px]">
                     {site.phone}
@@ -158,7 +172,7 @@ export default function VisitPage() {
                 </dd>
               </div>
               <div className="flex flex-col gap-0.5 md:gap-1">
-                <dt className="text-[13px] text-muted md:text-sm">المواقف</dt>
+                <dt className="text-[13px] text-muted md:text-sm">{t.parking}</dt>
                 <dd className="flex min-h-11 items-center text-[15px] font-bold md:text-[17px]">{site.parking}</dd>
               </div>
             </dl>
@@ -174,18 +188,21 @@ export default function VisitPage() {
           <div className="mb-4 flex flex-wrap items-end justify-between gap-4 px-5 md:mb-9 md:px-0">
             <div className="flex flex-col gap-2">
               <span className="hidden text-[15px] font-semibold text-red md:block">
-                <span lang="zh">店内</span> · داخل المتجر
+                <AccentPair lang={lang} text={t.shelf.eyebrow} />
               </span>
-              <h2 className="font-display text-[26px] font-bold md:text-[40px]">ماذا ستجد على رفوفنا</h2>
+              <h2 className="font-display text-[26px] font-bold md:text-[40px]">{t.shelf.title}</h2>
             </div>
-            <Link href="/categories" className="hidden min-h-11 items-center font-semibold text-red hover:text-red-deep md:inline-flex">
-              كل الفئات ←
+            <Link href={localePath(lang, "/categories")} className="hidden min-h-11 items-center gap-1.5 font-semibold text-red hover:text-red-deep md:inline-flex">
+              {t.shelf.all}
+              <span aria-hidden="true" className="inline-block rtl:rotate-180">
+                →
+              </span>
             </Link>
           </div>
           <ul className="flex gap-3 overflow-x-auto px-5 pb-2 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
             {shelf.map((c) => (
               <li key={c.slug} className="w-[132px] flex-none md:w-auto">
-                <Link href={`/products?category=${c.slug}`} className="group flex flex-col gap-2 text-center text-ink md:gap-3.5">
+                <Link href={`${localePath(lang, "/products")}?category=${c.slug}`} className="group flex flex-col gap-2 text-center text-ink md:gap-3.5">
                   <span className="relative block h-44 overflow-hidden rounded-[80px_80px_16px_16px] bg-tile md:aspect-[3/4] md:h-auto md:rounded-[200px_200px_20px_20px]">
                     <Image
                       src={img(c.cover)}
@@ -197,9 +214,9 @@ export default function VisitPage() {
                   </span>
                   <span className="flex flex-col gap-0.5">
                     <strong className="text-sm group-hover:text-red md:text-lg">{c.name}</strong>
-                    <span lang="zh" className="hidden text-sm text-muted md:block">
-                      {c.zh}
-                    </span>
+                    <Accent lang={lang} className="hidden text-sm text-muted md:block">
+                      {c.accent}
+                    </Accent>
                   </span>
                 </Link>
               </li>
@@ -216,17 +233,17 @@ export default function VisitPage() {
             alt=""
             width={300}
             height={300}
-            className="pointer-events-none absolute -left-10 -top-[60px] hidden size-[300px] object-contain opacity-[0.08] md:block"
+            className="pointer-events-none absolute -end-10 -top-[60px] hidden size-[300px] object-contain opacity-[0.08] md:block"
           />
           <div className="relative flex flex-col gap-2">
-            <h2 className="font-display text-2xl font-bold md:text-[34px]">عندك سؤال قبل الزيارة؟</h2>
-            <p className="text-[15px] leading-[1.7] text-[#FBE9E4] md:text-[17px]">اسألنا عن توفّر منتج أو احجزه قبل أن تأتي.</p>
+            <h2 className="font-display text-2xl font-bold md:text-[34px]">{t.cta.title}</h2>
+            <p className="text-[15px] leading-[1.7] text-[#FBE9E4] md:text-[17px]">{t.cta.text}</p>
           </div>
           <Link
-            href="/contact"
+            href={localePath(lang, "/contact")}
             className="relative flex min-h-[50px] items-center justify-center rounded-full bg-white px-7 font-bold text-red-deep hover:bg-porcelain"
           >
-            تواصل معنا
+            {common[lang].nav.contact}
           </Link>
         </div>
       </section>

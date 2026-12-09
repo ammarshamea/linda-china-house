@@ -2,39 +2,48 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Accent } from "@/components/about/bilingual";
+import { useLang } from "@/i18n/client";
+import { info, type InfoMessages } from "@/i18n/messages/info";
 import { site, whatsappLink } from "@/lib/data";
 
-const subjects = ["استفسار عن منتج", "طلب منتج غير متوفر", "طلب كمية / هدايا", "ملاحظة أو اقتراح"];
-
+type FormText = InfoMessages["contact"]["form"];
 type Fields = { name: string; phone: string; subject: string; message: string };
 type Errors = Partial<Record<"name" | "phone" | "message", string>>;
 
-const empty: Fields = { name: "", phone: "", subject: subjects[0], message: "" };
+const emptyFields = (t: FormText): Fields => ({ name: "", phone: "", subject: t.subjects[0], message: "" });
 
-/** Converts Arabic-Indic and Persian digits to Latin digits. */
+/**
+ * Converts Arabic-Indic, Persian and full-width digits to Latin digits, and a full-width
+ * plus sign to "+" (Chinese keyboards often type full-width characters).
+ */
 const toLatinDigits = (s: string) =>
-  s.replace(/[٠-٩۰-۹]/g, (d) => String((d.charCodeAt(0) & 0xf) % 10));
+  s
+    .replace(/[٠-٩۰-۹]/g, (d) => String((d.charCodeAt(0) & 0xf) % 10))
+    .replace(/[０-９]/g, (d) => String(d.charCodeAt(0) - 0xff10))
+    .replace(/＋/g, "+");
 
-function validate(f: Fields): Errors {
+function validate(f: Fields, t: FormText): Errors {
   const errors: Errors = {};
-  if (!f.name.trim()) errors.name = "يرجى كتابة اسمك.";
+  if (!f.name.trim()) errors.name = t.errors.name;
   const phone = toLatinDigits(f.phone.trim());
-  if (!phone) errors.phone = "يرجى كتابة رقم هاتفك.";
-  else if (!/^[+\d\s()-]+$/.test(phone) || phone.replace(/\D/g, "").length < 7)
-    errors.phone = "رقم الهاتف غير صحيح، اكتب الأرقام فقط مع رمز الدولة إن وُجد.";
-  if (!f.message.trim()) errors.message = "يرجى كتابة رسالتك.";
+  if (!phone) errors.phone = t.errors.phone;
+  else if (!/^[+\d\s()-]+$/.test(phone) || phone.replace(/\D/g, "").length < 7) errors.phone = t.errors.phoneInvalid;
+  if (!f.message.trim()) errors.message = t.errors.message;
   return errors;
 }
 
-function buildMessage(f: Fields) {
+/** The WhatsApp message, composed in the page's language. */
+function buildMessage(f: Fields, t: FormText) {
+  const w = t.whatsapp;
   return [
-    `مرحباً ${site.name}،`,
+    w.greeting(site.name),
     "",
-    `الاسم: ${f.name.trim()}`,
-    `رقم الهاتف: ${toLatinDigits(f.phone.trim())}`,
-    `الموضوع: ${f.subject}`,
+    `${w.name}${f.name.trim()}`,
+    `${w.phone}${toLatinDigits(f.phone.trim())}`,
+    `${w.subject}${f.subject}`,
     "",
-    "الرسالة:",
+    w.message,
     f.message.trim(),
   ].join("\n");
 }
@@ -43,8 +52,10 @@ const inputBase =
   "w-full rounded-xl border-[1.5px] bg-porcelain px-3.5 text-base text-ink placeholder:text-muted/70 focus:border-red focus:outline-none focus-visible:ring-2 focus-visible:ring-red/25 md:rounded-[14px] md:px-4";
 
 export default function ContactForm() {
+  const lang = useLang();
+  const t = info[lang].contact.form;
   const id = useId();
-  const [fields, setFields] = useState<Fields>(empty);
+  const [fields, setFields] = useState<Fields>(() => emptyFields(t));
   const [errors, setErrors] = useState<Errors>({});
   const [sentLink, setSentLink] = useState<string | null>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
@@ -67,20 +78,20 @@ export default function ContactForm() {
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const found = validate(fields);
+    const found = validate(fields, t);
     setErrors(found);
     const firstInvalid = (["name", "phone", "message"] as const).find((k) => found[k]);
     if (firstInvalid) {
       document.getElementById(`${id}-${firstInvalid}`)?.focus();
       return;
     }
-    const link = whatsappLink(buildMessage(fields));
+    const link = whatsappLink(buildMessage(fields, t));
     window.open(link, "_blank", "noopener,noreferrer");
     setSentLink(link);
   }
 
   function reset() {
-    setFields(empty);
+    setFields(emptyFields(t));
     setErrors({});
     setSentLink(null);
   }
@@ -109,15 +120,17 @@ export default function ContactForm() {
       <div role="status" className="flex flex-col items-center gap-3 px-1 py-6 text-center md:gap-4 md:px-4 md:py-12">
         <Image src="/brand/logo.svg" alt="" width={96} height={96} className="size-[72px] object-contain md:size-24" />
         <h2 ref={successRef} tabIndex={-1} className="font-display text-2xl font-bold focus:outline-none md:text-[32px]">
-          وصلت رسالتك، شكراً!
+          {t.success.title}
         </h2>
         <p className="max-w-[420px] text-[15px] leading-[1.7] text-body md:text-[17px] md:leading-[1.8]">
-          سنردّ عليك في أقرب وقت. <span lang="zh">谢谢</span>، نتمنّى لك يوماً مليئاً بالبركة.
+          {t.success.before}
+          <Accent lang={lang}>{t.success.accent}</Accent>
+          {t.success.after}
         </p>
         <p className="text-sm text-muted">
-          لم تُفتح نافذة واتساب؟{" "}
+          {t.success.noWindow}{" "}
           <a href={sentLink} target="_blank" rel="noopener noreferrer" className="font-semibold text-red underline underline-offset-4 hover:text-red-deep">
-            افتحها من هنا
+            {t.success.openHere}
           </a>
         </p>
         <button
@@ -125,7 +138,7 @@ export default function ContactForm() {
           onClick={reset}
           className="min-h-12 rounded-full border-[1.5px] border-ink px-6 text-[15px] font-semibold text-ink hover:border-red hover:text-red"
         >
-          إرسال رسالة أخرى
+          {t.success.another}
         </button>
       </div>
     );
@@ -134,23 +147,21 @@ export default function ContactForm() {
   return (
     <form ref={formRef} noValidate onSubmit={submit} className="flex flex-col gap-3.5 md:gap-5">
       <div className="flex flex-col gap-1.5">
-        <h2 className="font-display text-2xl font-bold md:text-[32px]">أرسل لنا رسالة</h2>
-        <p className="text-sm text-muted md:text-[15px]">
-          الحقول المعلّمة بـ * مطلوبة. عند الإرسال تُفتح محادثة واتساب مع المتجر وفيها رسالتك جاهزة.
-        </p>
+        <h2 className="font-display text-2xl font-bold md:text-[32px]">{t.title}</h2>
+        <p className="text-sm text-muted md:text-[15px]">{t.hint}</p>
       </div>
 
       <div className="grid gap-3.5 sm:grid-cols-2 md:gap-4">
         <div className="flex flex-col gap-1.5 md:gap-2">
           <label htmlFor={`${id}-name`} className="text-sm font-semibold md:text-[15px]">
-            الاسم <span aria-hidden="true">*</span>
+            {t.name} <span aria-hidden="true">*</span>
           </label>
-          <input type="text" autoComplete="name" placeholder="اسمك" className={`${inputBase} ${borderFor("name")} min-h-12 md:min-h-[52px]`} {...fieldProps("name")} />
+          <input type="text" autoComplete="name" placeholder={t.namePlaceholder} className={`${inputBase} ${borderFor("name")} min-h-12 md:min-h-[52px]`} {...fieldProps("name")} />
           {errorText("name")}
         </div>
         <div className="flex flex-col gap-1.5 md:gap-2">
           <label htmlFor={`${id}-phone`} className="text-sm font-semibold md:text-[15px]">
-            رقم الهاتف <span aria-hidden="true">*</span>
+            {t.phone} <span aria-hidden="true">*</span>
           </label>
           <input
             type="tel"
@@ -158,7 +169,7 @@ export default function ContactForm() {
             inputMode="tel"
             autoComplete="tel"
             placeholder="+000 000 0000"
-            className={`${inputBase} ${borderFor("phone")} min-h-12 text-right md:min-h-[52px]`}
+            className={`${inputBase} ${borderFor("phone")} min-h-12 text-start md:min-h-[52px] rtl:text-right`}
             {...fieldProps("phone")}
           />
           {errorText("phone")}
@@ -167,7 +178,7 @@ export default function ContactForm() {
 
       <div className="flex flex-col gap-1.5 md:gap-2">
         <label htmlFor={`${id}-subject`} className="text-sm font-semibold md:text-[15px]">
-          موضوع الرسالة
+          {t.subject}
         </label>
         <select
           id={`${id}-subject`}
@@ -176,7 +187,7 @@ export default function ContactForm() {
           onChange={set("subject")}
           className={`${inputBase} border-line-strong min-h-12 px-3 md:min-h-[52px] md:px-3.5`}
         >
-          {subjects.map((s) => (
+          {t.subjects.map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
@@ -184,11 +195,11 @@ export default function ContactForm() {
 
       <div className="flex flex-col gap-1.5 md:gap-2">
         <label htmlFor={`${id}-message`} className="text-sm font-semibold md:text-[15px]">
-          رسالتك <span aria-hidden="true">*</span>
+          {t.message} <span aria-hidden="true">*</span>
         </label>
         <textarea
           rows={5}
-          placeholder="اكتب رسالتك هنا…"
+          placeholder={t.messagePlaceholder}
           className={`${inputBase} ${borderFor("message")} resize-y py-3 leading-[1.6] md:py-3.5 md:leading-[1.7]`}
           {...fieldProps("message")}
         />
@@ -199,9 +210,9 @@ export default function ContactForm() {
         type="submit"
         className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-red px-8 text-base font-bold text-white hover:bg-red-deep md:min-h-[54px] md:self-start md:text-[17px]"
       >
-        إرسال الرسالة
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="hidden md:block">
-          <path d="M15 6l-6 6 6 6" />
+        {t.submit}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="hidden rtl:rotate-180 md:block">
+          <path d="M9 6l6 6-6 6" />
         </svg>
       </button>
     </form>

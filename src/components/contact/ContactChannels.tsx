@@ -1,4 +1,6 @@
-import { site, whatsappLink } from "@/lib/data";
+import { info } from "@/i18n/messages/info";
+import { getCatalog } from "@/i18n/server";
+import { whatsappLink } from "@/lib/data";
 
 type Channel = {
   title: string;
@@ -11,44 +13,26 @@ type Channel = {
   icon: string;
 };
 
-const channels: Channel[] = [
-  {
-    title: "واتساب",
-    note: "الأسرع للرد على الاستفسارات",
-    value: site.whatsapp,
-    cta: "راسلنا على واتساب",
-    href: whatsappLink(),
-    external: true,
-    primary: true,
-    icon: "M4 20l1.3-3.9A8 8 0 1 1 8 19z",
-  },
-  {
-    title: "اتصل بنا",
-    note: "خلال ساعات العمل",
-    value: site.phone,
-    cta: "اتصل الآن",
-    href: site.phoneHref,
-    external: false,
-    primary: false,
-    icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
-  },
-  {
-    title: "إنستغرام",
-    note: "جديد الرفوف والعروض أولاً بأول",
-    value: site.instagram,
-    cta: "تابعنا",
-    href: site.instagramUrl,
-    external: true,
-    primary: false,
-    icon: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01",
-  },
-];
+const icons = {
+  whatsapp: "M4 20l1.3-3.9A8 8 0 1 1 8 19z",
+  phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
+  instagram: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01",
+};
 
 /**
  * Each channel is one link: a compact row on phones, a tall card with a button-styled
  * call to action from md up.
  */
-export default function ContactChannels() {
+export default async function ContactChannels() {
+  const { lang, site } = await getCatalog();
+  const t = info[lang];
+  const text = t.contact.channels;
+  const channels: Channel[] = [
+    { ...text.whatsapp, value: site.whatsapp, href: whatsappLink(), external: true, primary: true, icon: icons.whatsapp },
+    { ...text.phone, value: site.phone, href: site.phoneHref, external: false, primary: false, icon: icons.phone },
+    { ...text.instagram, value: site.instagram, href: site.instagramUrl, external: true, primary: false, icon: icons.instagram },
+  ];
+
   return (
     <ul className="grid gap-3 md:grid-cols-3 md:gap-6">
       {channels.map((ch) => (
@@ -73,7 +57,7 @@ export default function ContactChannels() {
                 <strong className="text-base md:font-display md:text-2xl">{ch.title}</strong>
                 <span className="hidden text-[15px] text-muted md:block">{ch.note}</span>
               </span>
-              <span dir="ltr" className="block text-right text-sm text-muted md:text-lg md:font-bold md:text-ink">
+              <span dir="ltr" className="block text-start text-sm text-muted md:text-lg md:font-bold md:text-ink rtl:text-right">
                 {ch.value}
               </span>
             </span>
@@ -88,10 +72,10 @@ export default function ContactChannels() {
               {ch.cta}
             </span>
 
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none text-red md:hidden">
-              <path d="M15 6l-6 6 6 6" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none text-red rtl:rotate-180 md:hidden">
+              <path d="M9 6l6 6-6 6" />
             </svg>
-            {ch.external && <span className="sr-only">(يفتح في نافذة جديدة)</span>}
+            {ch.external && <span className="sr-only">{t.newWindow}</span>}
           </a>
         </li>
       ))}

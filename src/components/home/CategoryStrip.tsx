@@ -1,17 +1,29 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categories, countLabel, img, productsIn } from "@/lib/data";
+import { localePath } from "@/i18n/config";
+import { home } from "@/i18n/messages/home";
+import { getCatalog } from "@/i18n/server";
+import { img } from "@/lib/data";
+import { Eyebrow } from "./Accent";
 import SectionHeading from "./SectionHeading";
 
-export default function CategoryStrip() {
+export default async function CategoryStrip() {
+  const { lang, categories, countLabel, productsIn } = await getCatalog();
+  const t = home[lang].categories;
   return (
     <section id="categories" aria-labelledby="home-cats" className="mx-auto max-w-[1280px] pb-2 pt-12 md:px-12 md:pb-8 md:pt-[104px]">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4 px-5 md:mb-10 md:px-0">
-        <SectionHeading eyebrow="分类 · الفئات" id="home-cats">
-          تسوّق حسب الذوق
+        <SectionHeading eyebrow={<Eyebrow lang={lang} {...t.eyebrow} />} id="home-cats">
+          {t.title}
         </SectionHeading>
-        <Link href="/products" className="hidden min-h-11 items-center font-semibold text-red hover:text-red-deep md:inline-flex">
-          كل المنتجات ←
+        <Link
+          href={localePath(lang, "/products")}
+          className="hidden min-h-11 items-center gap-1.5 font-semibold text-red hover:text-red-deep md:inline-flex"
+        >
+          {t.all}
+          <span aria-hidden="true" className="inline-block rtl:rotate-180">
+            →
+          </span>
         </Link>
       </div>
 
@@ -19,7 +31,7 @@ export default function CategoryStrip() {
         {categories.map((c) => (
           <li key={c.slug} className="w-[92px] flex-none md:w-[120px] lg:w-auto">
             <Link
-              href={`/products?category=${c.slug}`}
+              href={localePath(lang, `/products?category=${c.slug}`)}
               className="group flex flex-col items-center gap-2 text-center text-ink md:gap-3.5"
             >
               <span className="relative block aspect-square w-full overflow-hidden rounded-full border-4 border-white bg-tile shadow-[0_0_0_1.5px_var(--color-line-strong)] transition-shadow group-hover:shadow-[0_0_0_2px_var(--color-red)] lg:border-[6px]">

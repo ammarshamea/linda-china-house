@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useLang } from "@/i18n/client";
+import { info } from "@/i18n/messages/info";
 import { storeTimeZone, weeklySchedule } from "./location";
 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -31,6 +33,7 @@ function subscribe(onChange: () => void) {
  * so the prerendered HTML never contains a stale status.
  */
 export default function OpenStatus() {
+  const t = info[useLang()].visit.hours;
   const status = useSyncExternalStore(subscribe, currentStatus, () => null);
   if (!status) return null;
 
@@ -42,7 +45,7 @@ export default function OpenStatus() {
       }`}
     >
       <span aria-hidden="true" className={`size-[7px] rounded-full md:size-2 ${open ? "bg-[#1F6B3A]" : "bg-red-deep"}`} />
-      {open ? "مفتوح الآن" : "مغلق الآن"}
+      {open ? t.open : t.closed}
     </span>
   );
 }

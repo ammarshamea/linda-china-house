@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { localePath, type Lang } from "@/i18n/config";
+import { common } from "@/i18n/messages/common";
+import { productTexts } from "@/i18n/messages/products";
 
 const ChatIcon = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -15,7 +18,8 @@ const PinIcon = () => (
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 /** WhatsApp and store buttons inside the product info column (md and up). */
-export function ProductActions({ whatsappHref }: { whatsappHref: string }) {
+export function ProductActions({ lang, whatsappHref }: { lang: Lang; whatsappHref: string }) {
+  const t = productTexts[lang].product;
   return (
     <div className="mt-1 hidden flex-wrap gap-3 md:flex">
       <a
@@ -24,20 +28,21 @@ export function ProductActions({ whatsappHref }: { whatsappHref: string }) {
         className="inline-flex min-h-14 flex-[1_1_240px] items-center justify-center gap-2.5 rounded-full bg-red px-6 text-[17px] font-bold text-white hover:bg-red-deep hover:text-white"
       >
         <ChatIcon size={20} />
-        اسأل عن التوفّر عبر واتساب
+        {t.askWhatsapp}
       </a>
       <Link
-        href="/visit"
+        href={localePath(lang, "/visit")}
         className="inline-flex min-h-14 flex-[0_1_200px] items-center justify-center rounded-full border-[1.5px] border-ink px-6 text-base font-semibold text-ink hover:border-red hover:text-red"
       >
-        موقع المتجر
+        {common[lang].nav.storeLocation}
       </Link>
     </div>
   );
 }
 
 /** Bottom bar that stays on screen while scrolling the product page on phones. */
-export function MobileActionBar({ whatsappHref }: { whatsappHref: string }) {
+export function MobileActionBar({ lang, whatsappHref }: { lang: Lang; whatsappHref: string }) {
+  const t = productTexts[lang].product;
   return (
     <div className="sticky bottom-0 z-30 flex gap-2.5 border-t border-line bg-white px-5 pb-[max(22px,env(safe-area-inset-bottom))] pt-3.5 shadow-[0_-10px_24px_-16px_rgba(60,20,10,0.25)] md:hidden">
       <a
@@ -46,11 +51,11 @@ export function MobileActionBar({ whatsappHref }: { whatsappHref: string }) {
         className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-red text-[15px] font-bold text-white hover:bg-red-deep hover:text-white"
       >
         <ChatIcon size={18} />
-        اسأل عبر واتساب
+        {t.askWhatsappShort}
       </a>
       <Link
-        href="/visit"
-        aria-label="موقع المتجر"
+        href={localePath(lang, "/visit")}
+        aria-label={common[lang].nav.storeLocation}
         className="flex size-[52px] flex-none items-center justify-center rounded-full border-[1.5px] border-ink text-ink hover:border-red hover:text-red"
       >
         <PinIcon />

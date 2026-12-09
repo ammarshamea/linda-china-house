@@ -16,8 +16,20 @@
   --color-night: #2a1714;
   --color-night-text: #cdb9a8;
 
-  --font-sans: var(--font-plex), system-ui, sans-serif;
-  --font-display: var(--font-messiri), serif;
+  /* Each language picks its own fonts below. */
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-head), serif;
+}
+
+/* Arabic: El Messiri headings, IBM Plex Sans Arabic text.
+   Chinese: Noto Serif SC headings, Noto Sans SC text. */
+html[dir="rtl"] {
+  --font-body: var(--font-plex), var(--font-noto-sans);
+  --font-head: var(--font-messiri), var(--font-noto-serif);
+}
+html[dir="ltr"] {
+  --font-body: var(--font-noto-sans), "PingFang SC", "Microsoft YaHei", var(--font-plex);
+  --font-head: var(--font-noto-serif), "Songti SC", "SimSun", var(--font-messiri);
 }
 
 @layer base {

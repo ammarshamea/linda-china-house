@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { site } from "@/lib/data";
+import { useCatalog } from "@/i18n/client";
+import { home } from "@/i18n/messages/home";
+import { Accent } from "./Accent";
 import { introPaths } from "./introPaths";
 
 // Full-screen logo splash shown once per browser session on the home page.
@@ -82,6 +84,8 @@ const css = `
 
 export default function Intro() {
   const current = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const { lang, site } = useCatalog();
+  const t = home[lang].intro;
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -169,11 +173,18 @@ export default function Intro() {
             </div>
             <div className="lci-rule flex items-center gap-3.5">
               <span className="block h-[1.5px] w-24 bg-gold" />
-              <span className="text-[15px] tracking-[0.3em] text-red-deep">福 · 欢迎光临</span>
+              {/* Always "福 · accent" from left to right, as in the design. Arabic letters must stay
+                  joined, so the Arabic accent gets no letter spacing. */}
+              <span dir="ltr" className="text-[15px] tracking-[0.3em] text-red-deep">
+                {t.blessing} ·{" "}
+                <Accent lang={lang} className={lang === "zh" ? "tracking-normal" : undefined}>
+                  {t.welcome}
+                </Accent>
+              </span>
               <span className="block h-[1.5px] w-24 bg-gold" />
             </div>
             <div className="lci-up1 font-display font-semibold text-body" style={{ fontSize: "clamp(18px, 1.8vw, 24px)" }}>
-              {site.nameAr} · سناك ومنتجات صينية أصلية
+              {site.localName} · {t.tagline}
             </div>
           </div>
 

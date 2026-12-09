@@ -1,4 +1,4 @@
-export default function SectionHeading({ eyebrow, children, id }: { eyebrow: string; children: React.ReactNode; id?: string }) {
+export default function SectionHeading({ eyebrow, children, id }: { eyebrow: React.ReactNode; children: React.ReactNode; id?: string }) {
   return (
     <div className="flex flex-col gap-1 md:gap-2">
       <span className="text-[13px] font-semibold text-red md:text-[15px]">{eyebrow}</span>

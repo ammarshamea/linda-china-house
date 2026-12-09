@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
     images: { loader: "custom", loaderFile: "./src/lib/imageLoader.ts" },
   }),
   ...(basePath && { basePath }),
+  // 404 page for URLs outside the /zh and /ar trees (there is no single root layout).
+  experimental: { globalNotFound: true },
   turbopack: {
     rules: {
       "*.css": {

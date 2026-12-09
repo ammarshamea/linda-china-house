@@ -4,7 +4,13 @@
     {
       "name": "linda-site",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "start", "--", "-p", "3010"],
+      "runtimeArgs": [
+        "run",
+        "start",
+        "--",
+        "-p",
+        "3010"
+      ],
       "port": 3010
     }
   ]

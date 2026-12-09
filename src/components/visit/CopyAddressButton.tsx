@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLang } from "@/i18n/client";
+import { info } from "@/i18n/messages/info";
 
 export default function CopyAddressButton({ address }: { address: string }) {
+  const t = info[useLang()].visit.address;
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -31,7 +34,7 @@ export default function CopyAddressButton({ address }: { address: string }) {
           <path d="M5 12l5 5 9-10" />
         </svg>
       )}
-      <span aria-live="polite">{state === "copied" ? "تم نسخ العنوان" : state === "failed" ? "تعذّر النسخ" : "نسخ العنوان"}</span>
+      <span aria-live="polite">{state === "copied" ? t.copied : state === "failed" ? t.copyFailed : t.copy}</span>
     </button>
   );
 }

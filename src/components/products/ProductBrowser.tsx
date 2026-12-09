@@ -4,16 +4,9 @@ import { useId, useRef, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
 import Pagination, { paginate } from "@/components/Pagination";
-import { categories, categoryBySlug, products, productsIn } from "@/lib/data";
-import {
-  PER_PAGE_NARROW,
-  PER_PAGE_WIDE,
-  PRODUCT_CARD_SIZES,
-  PRODUCT_GRID,
-  SORTS,
-  productCount,
-  type Sort,
-} from "./listing";
+import { useCatalog } from "@/i18n/client";
+import { productTexts } from "@/i18n/messages/products";
+import { PER_PAGE_NARROW, PER_PAGE_WIDE, PRODUCT_CARD_SIZES, PRODUCT_GRID, SORTS, type Sort } from "./listing";
 
 const WIDE = "(min-width: 768px)";
 
@@ -49,6 +42,8 @@ function pushUrl({ category, sort, page }: UrlUpdate) {
 
 export default function ProductBrowser() {
   const params = useSearchParams();
+  const { lang, categories, categoryBySlug, products, productsIn } = useCatalog();
+  const t = productTexts[lang].browser;
   const category = categoryBySlug(params.get("category") ?? "")?.slug ?? null;
   const sort = parseSort(params.get("sort"));
   const requestedPage = Number.parseInt(params.get("page") ?? "1", 10) || 1;
@@ -61,11 +56,11 @@ export default function ProductBrowser() {
     sort === "default" ? filtered : [...filtered].sort((a, b) => (sort === "asc" ? a.price - b.price : b.price - a.price));
   const { page, pageCount, shown, from, to } = paginate(sorted, requestedPage, perPage);
 
-  const total = productCount(sorted.length, true);
-  const totalShort = productCount(sorted.length);
+  const showing = t.showing(from, to, sorted.length);
+  const totalShort = t.countShort(sorted.length);
 
   const chips = [
-    { slug: null, label: "الكل", count: products.length },
+    { slug: null, label: t.all, count: products.length },
     ...categories.map((c) => ({ slug: c.slug, label: c.name, count: productsIn(c.slug).length })),
   ];
 
@@ -76,11 +71,11 @@ export default function ProductBrowser() {
 
   return (
     <>
-      <section aria-label="تصفية وترتيب المنتجات" className="mx-auto max-w-[1280px] px-5 md:px-12 md:pt-10">
+      <section aria-label={t.sectionLabel} className="mx-auto max-w-[1280px] px-5 md:px-12 md:pt-10">
         <div className="flex flex-col md:gap-5 md:border-b md:border-line md:pb-6">
           <div
             role="group"
-            aria-label="تصفية حسب الفئة"
+            aria-label={t.filterLabel}
             className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1.5 pt-[18px] [scrollbar-width:none] md:mx-0 md:flex-wrap md:gap-2.5 md:overflow-visible md:p-0"
           >
             {chips.map((c) => {
@@ -108,16 +103,15 @@ export default function ProductBrowser() {
                 {totalShort.num && <strong className="text-ink">{totalShort.num}</strong>} {totalShort.word}
               </span>
               <span className="hidden md:inline">
-                يظهر{" "}
-                <strong className="text-ink">
-                  {from} إلى {to}
-                </strong>{" "}
-                من أصل {total.num} {total.word}
+                {showing.before}
+                <strong className="text-ink">{showing.range}</strong>
+                {showing.after}
               </span>
             </p>
             <div className="flex items-center gap-1.5 md:gap-2.5">
               <label htmlFor={sortId} className="text-body">
-                ترتيب<span className="hidden md:inline"> حسب</span>
+                {t.sortLabel}
+                <span className="hidden md:inline">{t.sortLabelMore}</span>
               </label>
               <select
                 id={sortId}
@@ -126,8 +120,8 @@ export default function ProductBrowser() {
                 className="min-h-11 rounded-[10px] border-[1.5px] border-line-strong bg-white px-2.5 text-sm text-ink md:rounded-xl md:px-3.5 md:text-[15px]"
               >
                 {SORTS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
+                  <option key={s} value={s}>
+                    {t.sorts[s]}
                   </option>
                 ))}
               </select>
@@ -142,12 +136,12 @@ export default function ProductBrowser() {
         className="mx-auto max-w-[1280px] scroll-mt-24 px-5 pb-8 pt-4 md:scroll-mt-28 md:px-12 md:pb-[104px] md:pt-7"
       >
         <h2 id="products-grid-title" className="sr-only">
-          {category ? categoryBySlug(category)?.name : "كل المنتجات"}
+          {category ? categoryBySlug(category)?.name : t.allProducts}
         </h2>
         <ul className={PRODUCT_GRID}>
           {shown.map((p) => (
             <li key={p.id}>
-              <ProductCard product={p} sizes={PRODUCT_CARD_SIZES} />
+              <ProductCard product={p} lang={lang} sizes={PRODUCT_CARD_SIZES} />
             </li>
           ))}
         </ul>
