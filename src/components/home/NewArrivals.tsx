@@ -16,7 +16,7 @@ export default async function NewArrivals() {
         {/* Text column. On phones its children join the card so the button can sit under the photos. */}
         <div className="contents lg:flex lg:min-w-0 lg:flex-[1_1_380px] lg:flex-col lg:gap-4">
           <span className="text-[13px] font-semibold text-red md:text-[15px]">
-            <Eyebrow lang={lang} {...t.eyebrow} />
+            <Eyebrow {...t.eyebrow} />
           </span>
           <h2 id="home-new" className="font-display text-[26px] font-bold leading-[1.4] md:text-[38px] md:leading-[1.35]">
             {t.title}

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import Accent from "@/components/products/Accent";
 import { localePath, type Lang } from "@/i18n/config";
 import { productTexts } from "@/i18n/messages/products";
 import { catalog, img, type Category } from "@/lib/data";
@@ -57,9 +56,6 @@ export function FeaturedCategoryCard({ lang, category }: CardProps) {
       <span className="flex min-w-0 flex-col gap-3 md:flex-[1_1_420px] md:gap-3.5">
         <span className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-red px-3 py-[5px] text-[13px] font-semibold text-white">{t.featured}</span>
-          <Accent lang={lang} className="text-sm font-semibold text-red-deep md:text-[15px]">
-            {category.accent}
-          </Accent>
         </span>
         <h2 className="font-display text-[30px] font-bold leading-[1.3] group-hover:text-red md:text-[44px]">{category.name}</h2>
         <span className="max-w-[560px] text-[15px] leading-[1.8] text-body md:text-lg">{category.desc}</span>
@@ -93,9 +89,6 @@ export function CategoryCard({ lang, category }: CardProps) {
         />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5 md:gap-2 md:self-end">
-        <Accent lang={lang} className="self-start text-xs font-semibold text-red-deep md:text-sm">
-          {category.accent}
-        </Accent>
         <h3 className="font-display text-[21px] font-bold leading-[1.3] group-hover:text-red md:text-[28px]">{category.name}</h3>
         <span className="text-[13px] text-muted md:hidden">{count}</span>
         <span className="hidden text-[15px] leading-[1.7] text-body md:block">{category.desc}</span>

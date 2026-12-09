@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
-import Accent from "@/components/products/Accent";
 import FlavorPicker from "@/components/products/FlavorPicker";
 import { MobileActionBar, ProductActions } from "@/components/products/ProductActions";
 import ProductGallery from "@/components/products/ProductGallery";
@@ -97,12 +96,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
               )}
               <h1 className="font-display text-[30px] font-bold leading-[1.35] md:text-[44px] md:leading-[1.3]">{product.name}</h1>
               <p className="text-[15px] text-muted md:text-lg">
-                {subtitle.accent && (
-                  <>
-                    <Accent lang={lang}>{subtitle.accent}</Accent> ·{" "}
-                  </>
-                )}
-                {subtitle.text}
+                {subtitle}
               </p>
             </div>
 
@@ -137,15 +131,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
           <div className="mb-[18px] flex flex-wrap items-end justify-between gap-4 md:mb-8">
             <div className="flex flex-col gap-2">
               <span className="hidden text-[15px] font-semibold text-red md:block">
-                {lang === "ar" ? (
-                  <>
-                    <Accent lang={lang}>{t.relatedEyebrow.accent}</Accent> · {t.relatedEyebrow.text}
-                  </>
-                ) : (
-                  <>
-                    {t.relatedEyebrow.text} · <Accent lang={lang}>{t.relatedEyebrow.accent}</Accent>
-                  </>
-                )}
+                {t.relatedEyebrow.text}
               </span>
               <h2 id="related-title" className="font-display text-2xl font-bold md:text-4xl">
                 {t.relatedTitle}

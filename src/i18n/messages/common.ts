@@ -5,7 +5,7 @@ const ar = {
   meta: {
     title: "سناك ومنتجات صينية أصلية",
   },
-  announcement: "أهلاً بكم في Linda China House · 欢迎光临 · سناك ومنتجات صينية أصلية",
+  announcement: "أهلاً بكم في Linda China House · سناك ومنتجات صينية أصلية",
   nav: {
     label: "القائمة الرئيسية",
     mobileLabel: "قائمة الجوال",
@@ -27,7 +27,7 @@ const ar = {
     instagram: "إنستغرام",
     linksLabel: "روابط التذييل",
     rights: "جميع الحقوق محفوظة.",
-    welcome: "福 · 欢迎光临",
+    welcome: "أهلاً وسهلاً بكم",
   },
   pagination: {
     label: "ترقيم الصفحات",
@@ -51,7 +51,7 @@ const zh: Messages = {
   meta: {
     title: "正宗中国零食与特产",
   },
-  announcement: "欢迎光临 Linda China House · أهلاً بكم · 正宗中国零食与特产",
+  announcement: "欢迎光临 Linda China House · 正宗中国零食与特产",
   nav: {
     label: "主导航",
     mobileLabel: "手机菜单",
@@ -73,7 +73,7 @@ const zh: Messages = {
     instagram: "Instagram",
     linksLabel: "页脚链接",
     rights: "版权所有。",
-    welcome: "福 · أهلاً وسهلاً",
+    welcome: "福 · 欢迎光临",
   },
   pagination: {
     label: "分页",

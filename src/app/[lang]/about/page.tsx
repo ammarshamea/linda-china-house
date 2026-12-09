@@ -3,11 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import Breadcrumb from "@/components/about/Breadcrumb";
 import { AccentPair, Fit } from "@/components/about/bilingual";
-import { dir, localePath } from "@/i18n/config";
+import { localePath } from "@/i18n/config";
+import ValueMark from "@/components/ValueMark";
 import { common } from "@/i18n/messages/common";
 import { info } from "@/i18n/messages/info";
 import { getCatalog } from "@/i18n/server";
-import { catalog, img } from "@/lib/data";
+import { img } from "@/lib/data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang, site } = await getCatalog();
@@ -18,9 +19,6 @@ export async function generateMetadata(): Promise<Metadata> {
 // Product photos shown in the arched strip at the bottom of the page.
 const gallery = [15, 7, 28, 5, 1];
 
-/** Chinese name on the store sign, the same in both languages. */
-const signName = catalog("zh").site.localName;
-
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return <span className={`text-[13px] font-semibold md:text-[15px] ${light ? "text-[#F6D9A8]" : "text-red"}`}>{children}</span>;
 }
@@ -28,7 +26,6 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
 export default async function AboutPage() {
   const { lang, site } = await getCatalog();
   const t = info[lang].about;
-  const fuTagDir = t.fu.tagLang === "ar" ? dir("ar") : undefined;
 
   return (
     <>
@@ -53,7 +50,7 @@ export default async function AboutPage() {
 
           <div className="flex flex-col gap-4 md:gap-[22px] lg:col-start-1 lg:row-start-3">
             <Eyebrow>
-              <AccentPair lang={lang} text={t.eyebrow} />
+              <AccentPair text={t.eyebrow} />
             </Eyebrow>
             <h1 className="font-display text-4xl font-bold leading-[1.3] md:text-5xl lg:text-[58px]">
               {t.title.line1}
@@ -83,10 +80,7 @@ export default async function AboutPage() {
           </div>
           <div className="flex min-w-0 flex-col gap-4 md:flex-1 md:gap-5">
             <Eyebrow light>
-              <span lang="zh">福</span> ·{" "}
-              <span lang={t.fu.tagLang} dir={fuTagDir}>
-                {t.fu.tag}
-              </span>
+              {t.fu.tag}
             </Eyebrow>
             <h2 className="font-display text-[28px] font-bold leading-[1.4] md:text-[44px] md:leading-[1.35]">{t.fu.title}</h2>
             <p className="text-base leading-[1.85] text-[#FBE9E4] md:text-lg md:leading-[1.9]">{t.fu.text}</p>
@@ -99,22 +93,21 @@ export default async function AboutPage() {
       <section className="mx-auto max-w-[1280px] px-5 pb-4 pt-12 md:px-12 md:pb-10 md:pt-[104px]">
         <div className="mb-5 flex flex-col gap-1 md:mb-10 md:gap-2">
           <Eyebrow>
-            <AccentPair lang={lang} text={t.values.eyebrow} />
+            <AccentPair text={t.values.eyebrow} />
           </Eyebrow>
           <h2 className="font-display text-[28px] font-bold md:text-[42px]">{t.values.title}</h2>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
           {t.values.items.map((v) => (
             <li
-              key={v.glyph}
+              key={v.icon}
               className="flex items-start gap-3.5 rounded-[20px] border border-line bg-white p-[18px] md:flex-col md:rounded-[28px] md:px-7 md:py-8"
             >
               <span
                 aria-hidden="true"
-                lang="zh"
                 className="flex size-12 flex-none items-center justify-center rounded-full bg-red-soft font-display text-[22px] font-bold text-red md:size-16 md:text-[30px]"
               >
-                {v.glyph}
+                <ValueMark kind={v.icon} lang={lang} />
               </span>
               <div className="flex flex-col gap-1 md:gap-3.5">
                 <h3 className="font-display text-[19px] font-bold md:text-2xl">{v.title}</h3>
@@ -131,7 +124,7 @@ export default async function AboutPage() {
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[140px_140px_20px_20px] bg-[#EFE2D1] md:rounded-[240px_240px_28px_28px] lg:flex-[1_1_520px]">
             <Image
               src="/brand/store.webp"
-              alt={info[lang].storeAlt(signName)}
+              alt={info[lang].storeAlt}
               fill
               sizes="(min-width: 1024px) 640px, 100vw"
               className="object-cover"
@@ -139,7 +132,7 @@ export default async function AboutPage() {
           </div>
           <div className="mt-2 flex min-w-0 flex-col gap-4 md:gap-[18px] lg:mt-0 lg:flex-[1_1_440px]">
             <Eyebrow>
-              <AccentPair lang={lang} text={t.story.eyebrow} />
+              <AccentPair text={t.story.eyebrow} />
             </Eyebrow>
             <h2 className="font-display text-[26px] font-bold leading-[1.4] md:text-[40px] md:leading-[1.35]">{t.story.title}</h2>
             <p className="text-[15px] leading-[1.85] text-body md:text-[17px] md:leading-[1.9]">

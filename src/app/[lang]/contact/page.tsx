@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Breadcrumb from "@/components/about/Breadcrumb";
-import { Accent, AccentPair, Fit } from "@/components/about/bilingual";
+import { AccentPair, Fit } from "@/components/about/bilingual";
 import ContactChannels from "@/components/contact/ContactChannels";
 import ContactForm from "@/components/contact/ContactForm";
 import Faq from "@/components/contact/Faq";
@@ -33,10 +33,7 @@ export default async function ContactPage() {
         <div className="relative mx-auto flex max-w-[1280px] flex-col gap-2 px-5 pb-7 pt-6 md:gap-3.5 md:px-12 md:pb-14 md:pt-12">
           <Breadcrumb current={common[lang].nav.contact} />
           <h1 className="font-display text-[34px] font-bold leading-[1.3] md:text-[52px]">
-            {t.title}{" "}
-            <span className="text-[22px] text-red md:text-[32px]">
-              · <Accent lang={lang}>{t.accent}</Accent>
-            </span>
+            {t.title}
           </h1>
           <p className="max-w-[640px] text-[15px] leading-[1.7] text-body md:text-lg md:leading-[1.8]">
             <Fit text={t.intro} />
@@ -58,7 +55,7 @@ export default async function ContactPage() {
 
           <div className="flex min-w-0 flex-col gap-2.5 md:gap-3.5 lg:flex-[1_1_420px]">
             <span className="text-[13px] font-semibold text-red md:text-[15px]">
-              <AccentPair lang={lang} text={t.faq.eyebrow} />
+              <AccentPair text={t.faq.eyebrow} />
             </span>
             <h2 className="mb-1.5 font-display text-[26px] font-bold md:mb-2 md:text-[34px]">{t.faq.title}</h2>
             <Faq items={t.faq.items} />

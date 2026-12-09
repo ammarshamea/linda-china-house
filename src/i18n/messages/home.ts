@@ -1,15 +1,12 @@
 // Texts of the home page and of the logo intro.
-// `accent` values are small decorative words in the OTHER language: Chinese on the Arabic
-// page, Arabic on the Chinese page. Never use long dashes in visible text.
 
 const ar = {
   intro: {
-    blessing: "福",
-    welcome: "欢迎光临",
+    welcome: "أهلاً وسهلاً",
     tagline: "سناك ومنتجات صينية أصلية",
   },
   hero: {
-    badge: { text: "سناك صيني مستورد", accent: "中国零食" },
+    badge: { text: "سناك صيني مستورد" },
     title: "نكهات الصين،",
     titleHighlight: "على بُعد خطوة منك",
     leadShort: "موتشي طري، نودلز الكوب، رقائق بنكهات جديدة، ومشروبات وزينة الحظ، بتغليفها الأصلي.",
@@ -32,19 +29,19 @@ const ar = {
     luck: { title: "زينة الحظ", text: "للأعياد والمناسبات" },
   },
   categories: {
-    eyebrow: { text: "الفئات", accent: "分类" },
+    eyebrow: { text: "الفئات" },
     title: "تسوّق حسب الذوق",
     all: "كل المنتجات",
   },
   featured: {
-    eyebrow: { text: "مختارات", accent: "精选" },
+    eyebrow: { text: "مختارات" },
     title: "الأكثر حباً",
     titleMore: " عند زبائننا",
     viewAll: "عرض الكل",
   },
   about: {
-    eyebrow: { text: "من نحن", accent: "关于我们" },
-    title: "«福» تعني البركة وحُسن الحظ، ",
+    eyebrow: { text: "من نحن" },
+    title: "«فو» تعني البركة وحُسن الحظ، ",
     titleMore: "نتمنّاها لكل من يزورنا",
     leadBefore: "في ",
     leadAfter: " نجمع لكم أشهى السناكات والحلويات والمشروبات الصينية الأصلية، مختارة بعناية وبتغليفها الأصلي",
@@ -53,13 +50,13 @@ const ar = {
     cta: "تعرّف على المتجر",
   },
   newArrivals: {
-    eyebrow: { text: "وصل حديثاً", accent: "新品" },
+    eyebrow: { text: "وصل حديثاً" },
     title: "تشكيلة نودلز الكوب الحارّة",
     text: "نودلز فورية بنكهات اللحم البقري والتوابل الحارة، جاهزة خلال دقائق.",
     cta: "اكتشف النودلز",
   },
   visit: {
-    eyebrow: { text: "زورونا", accent: "欢迎光临" },
+    eyebrow: { text: "زورونا" },
     title: "نحن بانتظارك في المتجر",
     address: "العنوان",
     hours: "ساعات العمل",
@@ -74,12 +71,11 @@ type Messages = typeof ar;
 
 const zh: Messages = {
   intro: {
-    blessing: "福",
-    welcome: "أهلاً وسهلاً",
+    welcome: "欢迎光临",
     tagline: "正宗中国零食与特产",
   },
   hero: {
-    badge: { text: "原装进口中国零食", accent: "سناك صيني" },
+    badge: { text: "原装进口中国零食" },
     title: "地道中国味，",
     titleHighlight: "就在你家门口",
     leadShort: "软糯麻糬、经典杯面、新口味薯片，还有饮料和吉祥挂饰，全部原装正品。",
@@ -102,18 +98,18 @@ const zh: Messages = {
     luck: { title: "吉祥好物", text: "过节送礼，喜气洋洋" },
   },
   categories: {
-    eyebrow: { text: "分类", accent: "الفئات" },
+    eyebrow: { text: "分类" },
     title: "按口味选购",
     all: "全部商品",
   },
   featured: {
-    eyebrow: { text: "精选", accent: "مختارات" },
+    eyebrow: { text: "精选" },
     title: "顾客最爱",
     titleMore: "的明星单品",
     viewAll: "查看全部",
   },
   about: {
-    eyebrow: { text: "关于我们", accent: "من نحن" },
+    eyebrow: { text: "关于我们" },
     title: "「福」寓意福气与好运，",
     titleMore: "愿每位来客都福气满满",
     leadBefore: "在 ",
@@ -123,13 +119,13 @@ const zh: Messages = {
     cta: "了解我们的小店",
   },
   newArrivals: {
-    eyebrow: { text: "新品", accent: "وصل حديثاً" },
+    eyebrow: { text: "新品" },
     title: "香辣杯面系列",
     text: "红烧牛肉、香辣等多种口味，热水一冲，几分钟就能开吃。",
     cta: "逛逛方便面",
   },
   visit: {
-    eyebrow: { text: "欢迎光临", accent: "زورونا" },
+    eyebrow: { text: "欢迎光临" },
     title: "我们在店里等你",
     address: "地址",
     hours: "营业时间",

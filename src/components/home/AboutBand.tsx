@@ -22,7 +22,7 @@ export default async function AboutBand() {
       <div className="relative mx-auto flex max-w-[1280px] flex-col gap-4 px-5 py-14 md:px-12 md:py-20 lg:flex-row lg:items-center lg:gap-16 lg:py-[104px]">
         <div className="flex min-w-0 flex-col gap-4 lg:flex-[1_1_520px] lg:gap-[22px]">
           <span className="text-[13px] font-semibold text-[#F6D9A8] md:text-[15px]">
-            <Eyebrow lang={lang} {...t.eyebrow} />
+            <Eyebrow {...t.eyebrow} />
           </span>
           <h2 id="home-about" className="font-display text-[30px] font-bold leading-[1.4] md:text-[38px] lg:text-[46px] lg:leading-[1.35]">
             {t.title}

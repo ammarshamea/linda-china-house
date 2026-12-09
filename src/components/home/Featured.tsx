@@ -13,7 +13,7 @@ export default async function Featured() {
   return (
     <section aria-labelledby="home-featured" className="mx-auto max-w-[1280px] px-5 pb-14 pt-10 md:px-12 md:pb-28 md:pt-[88px]">
       <div className="mb-5 flex items-end justify-between gap-4 md:mb-10">
-        <SectionHeading eyebrow={<Eyebrow lang={lang} {...t.eyebrow} />} id="home-featured">
+        <SectionHeading eyebrow={<Eyebrow {...t.eyebrow} />} id="home-featured">
           {t.title}
           <span className="hidden md:inline">{t.titleMore}</span>
         </SectionHeading>

@@ -8,15 +8,10 @@ const bestSellers = new Set(["strawberry-mochi", "cocoa-mochi", "chocolate-coffe
 
 export const isBestSeller = (p: Product) => bestSellers.has(p.slug);
 
-/**
- * Line under the title: a decorative `accent` in the other language plus a short `text`.
- * Uses the variant group's subtitle when there is one, otherwise the category name in the other language.
- */
-export function subtitleFor(c: Catalog, p: Product): { accent: string; text: string } {
+/** Line under the title: the variant group's subtitle when there is one, otherwise "original pack". */
+export function subtitleFor(c: Catalog, p: Product): string {
   const t = productTexts[c.lang].product;
-  const group = p.group ? t.groupSubtitles[p.group] : undefined;
-  if (group) return group;
-  return { accent: c.categoryBySlug(p.category)?.accent ?? "", text: t.originalPack };
+  return (p.group && t.groupSubtitles[p.group]) || t.originalPack;
 }
 
 export function specsFor(c: Catalog, p: Product) {

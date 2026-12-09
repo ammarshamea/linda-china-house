@@ -2,13 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { localePath, type Lang } from "@/i18n/config";
 import { common } from "@/i18n/messages/common";
-import Accent from "./Accent";
 
 type Props = {
   lang: Lang;
   title: string;
   /** Short decorative word in the other language, shown after the title. */
-  accent: string;
   crumb: string;
   /** Intro shown from the md breakpoint up. */
   intro: string;
@@ -17,7 +15,7 @@ type Props = {
 };
 
 /** Sand-coloured page banner with breadcrumb, used by the listing pages. */
-export default function PageHero({ lang, title, accent, crumb, intro, introShort }: Props) {
+export default function PageHero({ lang, title, crumb, intro, introShort }: Props) {
   const t = common[lang];
   return (
     <section className="relative overflow-hidden bg-sand">
@@ -43,10 +41,7 @@ export default function PageHero({ lang, title, accent, crumb, intro, introShort
           </ol>
         </nav>
         <h1 className="font-display text-[34px] font-bold leading-[1.3] md:text-[52px]">
-          {title}{" "}
-          <span className="text-[22px] text-red md:text-[32px]">
-            · <Accent lang={lang}>{accent}</Accent>
-          </span>
+          {title}
         </h1>
         {introShort ? (
           <>

@@ -19,7 +19,7 @@ export default async function CategoriesPage() {
 
   return (
     <>
-      <PageHero lang={lang} title={t.title} accent={t.accent} crumb={t.crumb} intro={t.intro} introShort={t.introShort} />
+      <PageHero lang={lang} title={t.title} crumb={t.crumb} intro={t.intro} introShort={t.introShort} />
 
       <section aria-label={t.featured} className="mx-auto max-w-[1280px] px-5 pb-2 pt-5 md:px-12 md:pb-6 md:pt-14">
         <FeaturedCategoryCard lang={lang} category={featured} />

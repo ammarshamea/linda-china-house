@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Breadcrumb from "@/components/about/Breadcrumb";
-import { Accent, AccentPair, Fit } from "@/components/about/bilingual";
+import { AccentPair, Fit } from "@/components/about/bilingual";
 import CopyAddressButton from "@/components/visit/CopyAddressButton";
 import OpenStatus from "@/components/visit/OpenStatus";
 import StoreMap from "@/components/visit/StoreMap";
@@ -11,7 +11,7 @@ import { localePath } from "@/i18n/config";
 import { common } from "@/i18n/messages/common";
 import { info } from "@/i18n/messages/info";
 import { getCatalog } from "@/i18n/server";
-import { catalog, img } from "@/lib/data";
+import { img } from "@/lib/data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang, site } = await getCatalog();
@@ -20,9 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const shelfSlugs = ["mochi-sweets", "noodles", "drinks-dairy", "decorations"];
-
-/** Chinese name on the store sign, the same in both languages. */
-const signName = catalog("zh").site.localName;
 
 const cardIcon = "flex size-[42px] flex-none items-center justify-center rounded-full bg-red-soft text-red md:size-12";
 
@@ -46,10 +43,7 @@ export default async function VisitPage() {
         <div className="relative mx-auto flex max-w-[1280px] flex-col gap-2 px-5 pb-7 pt-6 md:gap-3.5 md:px-12 md:pb-14 md:pt-12">
           <Breadcrumb current={common[lang].nav.visit} />
           <h1 className="font-display text-[34px] font-bold leading-[1.3] md:text-[52px]">
-            {t.title}{" "}
-            <span className="text-[22px] text-red md:text-[32px]">
-              · <Accent lang={lang}>{t.accent}</Accent>
-            </span>
+            {t.title}
           </h1>
           <p className="max-w-[640px] text-[15px] leading-[1.7] text-body md:text-lg md:leading-[1.8]">
             <Fit text={t.intro} />
@@ -62,7 +56,7 @@ export default async function VisitPage() {
         <figure className="relative aspect-[16/10] overflow-hidden rounded-[22px] bg-night md:aspect-[21/9] md:rounded-[32px]">
           <Image
             src="/brand/store.webp"
-            alt={info[lang].storeAlt(signName)}
+            alt={info[lang].storeAlt}
             fill
             priority
             sizes="(min-width: 1280px) 1184px, 100vw"
@@ -75,9 +69,7 @@ export default async function VisitPage() {
             </strong>
             <span>
               <Fit text={t.findUs.before} />
-              <span lang="zh" className="font-semibold text-red">
-                {t.findUs.sign(signName)}
-              </span>
+              <span className="font-semibold text-red">{t.findUs.sign}</span>
               <Fit text={t.findUs.after} />
             </span>
           </figcaption>
@@ -188,7 +180,7 @@ export default async function VisitPage() {
           <div className="mb-4 flex flex-wrap items-end justify-between gap-4 px-5 md:mb-9 md:px-0">
             <div className="flex flex-col gap-2">
               <span className="hidden text-[15px] font-semibold text-red md:block">
-                <AccentPair lang={lang} text={t.shelf.eyebrow} />
+                <AccentPair text={t.shelf.eyebrow} />
               </span>
               <h2 className="font-display text-[26px] font-bold md:text-[40px]">{t.shelf.title}</h2>
             </div>
@@ -214,9 +206,6 @@ export default async function VisitPage() {
                   </span>
                   <span className="flex flex-col gap-0.5">
                     <strong className="text-sm group-hover:text-red md:text-lg">{c.name}</strong>
-                    <Accent lang={lang} className="hidden text-sm text-muted md:block">
-                      {c.accent}
-                    </Accent>
                   </span>
                 </Link>
               </li>

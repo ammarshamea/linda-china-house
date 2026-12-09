@@ -1,3 +1,4 @@
+import type { ValueKind } from "@/components/ValueMark";
 // Home page curation: which products appear where. Product details come from @/lib/data,
 // texts from @/i18n/messages/home.
 
@@ -7,12 +8,12 @@ export const aboutImageIds = [1, 3];
 export const newArrivalIds = [28, 26, 29];
 export const newArrivalCategory = "noodles";
 
-// Store features: decorative Chinese glyph + key of the title/text in messages `features`.
-export const features = [
-  { key: "authentic", glyph: "真" },
-  { key: "fresh", glyph: "新" },
-  { key: "flavors", glyph: "甜" },
-  { key: "luck", glyph: "福" },
+// Store features: badge kind (see components/ValueMark) + key of the title/text in messages `features`.
+export const features: { key: "authentic" | "fresh" | "flavors" | "luck"; icon: ValueKind }[] = [
+  { key: "authentic", icon: "authentic" },
+  { key: "fresh", icon: "fresh" },
+  { key: "flavors", icon: "flavors" },
+  { key: "luck", icon: "luck" },
 ] as const;
 
 export const icons = {

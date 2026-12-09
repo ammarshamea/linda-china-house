@@ -26,7 +26,7 @@ export default async function VisitSection() {
   return (
     <section id="visit" aria-labelledby="home-visit" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 pb-14 pt-12 md:px-12 md:pb-28 md:pt-[88px]">
       <div className="mb-5 md:mb-10">
-        <SectionHeading eyebrow={<Eyebrow lang={lang} {...t.eyebrow} />} id="home-visit">
+        <SectionHeading eyebrow={<Eyebrow {...t.eyebrow} />} id="home-visit">
           {t.title}
         </SectionHeading>
       </div>

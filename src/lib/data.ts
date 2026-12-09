@@ -134,7 +134,6 @@ const PRODUCTS: RawProduct[] = [
 export type Category = {
   slug: string;
   name: string; // in the current language
-  accent: string; // the same name in the other language, used as a decorative accent
   cover: number; // product id used as the category picture
   thumbs: number[]; // product ids shown as small previews
   desc: string;
@@ -155,7 +154,6 @@ export type Product = {
 
 export type Site = ReturnType<typeof resolveSite>;
 
-const other = (lang: Lang): Lang => (lang === "ar" ? "zh" : "ar");
 
 function resolveSite(lang: Lang) {
   return {
@@ -184,7 +182,7 @@ export function catalog(lang: Lang) {
   const site = resolveSite(lang);
   const categories: Category[] = CATEGORIES.map((c) => ({
     slug: c.slug, cover: c.cover, thumbs: c.thumbs,
-    name: tr(c.name, lang), accent: tr(c.name, other(lang)), desc: tr(c.desc, lang),
+    name: tr(c.name, lang), desc: tr(c.desc, lang),
   }));
   const products: Product[] = PRODUCTS.map((p) => ({
     id: p.id, slug: p.slug, category: p.category, price: p.price, group: p.group, swatch: p.swatch,

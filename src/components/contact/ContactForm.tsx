@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Accent } from "@/components/about/bilingual";
 import { useLang } from "@/i18n/client";
 import { info, type InfoMessages } from "@/i18n/messages/info";
 import { site, whatsappLink } from "@/lib/data";
@@ -123,9 +122,7 @@ export default function ContactForm() {
           {t.success.title}
         </h2>
         <p className="max-w-[420px] text-[15px] leading-[1.7] text-body md:text-[17px] md:leading-[1.8]">
-          {t.success.before}
-          <Accent lang={lang}>{t.success.accent}</Accent>
-          {t.success.after}
+          {t.success.text}
         </p>
         <p className="text-sm text-muted">
           {t.success.noWindow}{" "}

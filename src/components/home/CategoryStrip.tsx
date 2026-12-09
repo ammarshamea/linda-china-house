@@ -13,7 +13,7 @@ export default async function CategoryStrip() {
   return (
     <section id="categories" aria-labelledby="home-cats" className="mx-auto max-w-[1280px] pb-2 pt-12 md:px-12 md:pb-8 md:pt-[104px]">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4 px-5 md:mb-10 md:px-0">
-        <SectionHeading eyebrow={<Eyebrow lang={lang} {...t.eyebrow} />} id="home-cats">
+        <SectionHeading eyebrow={<Eyebrow {...t.eyebrow} />} id="home-cats">
           {t.title}
         </SectionHeading>
         <Link

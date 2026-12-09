@@ -17,7 +17,7 @@ export default async function ProductsPage() {
   const t = productTexts[lang].productsPage;
   return (
     <>
-      <PageHero lang={lang} title={t.title} accent={t.accent} crumb={t.crumb} intro={t.intro} introShort={t.introShort} />
+      <PageHero lang={lang} title={t.title} crumb={t.crumb} intro={t.intro} introShort={t.introShort} />
       <Suspense fallback={<ProductBrowserFallback lang={lang} />}>
         <ProductBrowser />
       </Suspense>

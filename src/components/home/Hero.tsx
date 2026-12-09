@@ -4,7 +4,6 @@ import { localePath } from "@/i18n/config";
 import { home } from "@/i18n/messages/home";
 import { getCatalog } from "@/i18n/server";
 import { formatPrice, img } from "@/lib/data";
-import { Accent } from "./Accent";
 import { heroProductId } from "./content";
 
 const shadow = "shadow-[0_12px_30px_-12px_rgba(110,30,20,0.4)]";
@@ -21,7 +20,7 @@ export default async function Hero() {
         <div className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-6">
           <div className="order-1 flex flex-col gap-[18px] lg:order-none lg:gap-6">
             <span className="self-start rounded-full border border-[#E8D3BC] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-red-deep md:px-4 md:py-2 md:text-sm">
-              {t.badge.text} · <Accent lang={lang}>{t.badge.accent}</Accent>
+              {t.badge.text}
             </span>
             <h1 className="font-display text-[38px] font-bold leading-[1.3] md:text-[52px] lg:text-[64px] lg:leading-[1.25]">
               {t.title}

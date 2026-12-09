@@ -1,21 +1,21 @@
 // Texts of the About, Visit and Contact pages.
 // Same { ar, zh } shape as common.ts. `sm` / `md` pairs are the phone and the md+ wording of
-// the same sentence. `accent` is the small decorative word in the other language.
+// the same sentence.
 
 const ar = {
   /** Separator between parts of an address or a short list. */
   sep: "، ",
   newWindow: "(يفتح في نافذة جديدة)",
-  storeAlt: (sign: string) => `واجهة المتجر ولافتته ${sign}`,
+  storeAlt: "واجهة المتجر ولافتته",
 
   about: {
     meta: {
       title: "من نحن",
       description: (name: string) =>
-        `حكاية ${name}، معنى حرف «福» في شعارنا، وما يميّز تجربتك في متجرنا للسناك والمنتجات الصينية الأصلية.`,
+        `حكاية ${name}، معنى حرف «فو» في شعارنا، وما يميّز تجربتك في متجرنا للسناك والمنتجات الصينية الأصلية.`,
     },
-    logoAlt: (name: string) => `شعار ${name}، حرف فو 福`,
-    eyebrow: { text: "من نحن", accent: "关于我们" },
+    logoAlt: (name: string) => `شعار ${name}، حرف «فو» الصيني`,
+    eyebrow: { text: "من نحن" },
     title: { line1: "بيتٌ صغير", line2: "بنكهات الصين الكبيرة" },
     intro: {
       sm: "متجر متخصص بالسناك والحلويات والمشروبات وزينة المناسبات الصينية، بمنتجات أصلية بتغليفها كما وصلت من الصين.",
@@ -24,24 +24,23 @@ const ar = {
         " متجر متخصص بالسناك والحلويات والمشروبات وزينة المناسبات الصينية. نجمع لكم منتجات أصلية بتغليفها كما وصلت من الصين، لتجرّبوا ما يأكله الناس هناك فعلاً.",
     },
     fu: {
-      tag: "fú",
-      tagLang: "zh-Latn",
-      title: "لماذا «福» في شعارنا؟",
+      tag: "معنى الشعار",
+      title: "لماذا «فو» في شعارنا؟",
       text: "«فو» حرف صيني يعني البركة والسعادة وحُسن الحظ. في رأس السنة الصينية يُعلَّق على الأبواب، وأحياناً مقلوباً كما ترونه هنا، لأن كلمة «مقلوب» بالصينية تُلفظ مثل «وصل»، فيصير المعنى: «الحظ وصل».",
       why: "ولهذا اخترناه: نريد أن يخرج كل زائر من عندنا بشيء من هذا الحظ الطيب.",
     },
     values: {
-      eyebrow: { text: "ما نلتزم به", accent: "我们的承诺" },
+      eyebrow: { text: "ما نلتزم به" },
       title: "ما يميّز تجربتك عندنا",
       items: [
-        { glyph: "真", title: "أصالة", text: "منتجات صينية أصلية بتغليفها كما وصلت، بلا إعادة تعبئة." },
-        { glyph: "选", title: "اختيار بعناية", text: "نختار التشكيلة صنفاً صنفاً، من الحلو إلى الحار." },
-        { glyph: "新", title: "تشكيلة تتجدّد", text: "منتجات جديدة تصل باستمرار، فلكل زيارة مفاجأة." },
-        { glyph: "笑", title: "خدمة ودودة", text: "نساعدك تختار النكهة المناسبة لذوقك أو لهديتك." },
+        { icon: "authentic" as const, title: "أصالة", text: "منتجات صينية أصلية بتغليفها كما وصلت، بلا إعادة تعبئة." },
+        { icon: "choice" as const, title: "اختيار بعناية", text: "نختار التشكيلة صنفاً صنفاً، من الحلو إلى الحار." },
+        { icon: "fresh" as const, title: "تشكيلة تتجدّد", text: "منتجات جديدة تصل باستمرار، فلكل زيارة مفاجأة." },
+        { icon: "service" as const, title: "خدمة ودودة", text: "نساعدك تختار النكهة المناسبة لذوقك أو لهديتك." },
       ],
     },
     story: {
-      eyebrow: { text: "حكايتنا", accent: "我们的故事" },
+      eyebrow: { text: "حكايتنا" },
       title: "من رفّ صغير إلى بيتٍ للنكهات",
       /** Text before and after the store name. */
       beforeName: "بدأت ",
@@ -62,7 +61,6 @@ const ar = {
         `عنوان ${name} وساعات العمل وطريقة الوصول: ${address}، ${landmark}.`,
     },
     title: "زورونا",
-    accent: "欢迎光临",
     intro: {
       sm: "تعال وتذوّق بنفسك، ونحن بانتظارك.",
       md: "تعال وتذوّق بنفسك، الرفوف مليئة بالنكهات، ونحن بانتظارك لنساعدك في الاختيار.",
@@ -70,8 +68,8 @@ const ar = {
     findUs: {
       title: "هكذا تجدنا",
       colon: ": ", // includes the space before the sentence that follows
-      before: { sm: "الفوانيس الحمراء واللافتة ", md: "ابحث عن الفوانيس الحمراء واللافتة العمودية " },
-      sign: (sign: string) => sign,
+      before: { sm: "الفوانيس الحمراء و", md: "ابحث عن الفوانيس الحمراء و" },
+      sign: "اللافتة العمودية",
       after: { sm: "", md: " بجانب الباب الزجاجي." },
     },
     address: {
@@ -100,7 +98,7 @@ const ar = {
       open: "افتح في خرائط Google",
     },
     shelf: {
-      eyebrow: { text: "داخل المتجر", accent: "店内" },
+      eyebrow: { text: "داخل المتجر" },
       title: "ماذا ستجد على رفوفنا",
       all: "كل الفئات",
     },
@@ -117,7 +115,6 @@ const ar = {
         `راسلوا ${name} على واتساب أو اتصلوا بنا أو تابعونا على إنستغرام، للسؤال عن منتج أو طلب صنف غير متوفر.`,
     },
     title: "تواصل معنا",
-    accent: "联系我们",
     intro: {
       sm: "سؤال عن منتج أو طلب صنف، نسعد بسماعك.",
       md: "سؤال عن منتج، طلب صنف غير موجود، أو ملاحظة، نسعد بسماعك.",
@@ -129,7 +126,7 @@ const ar = {
       instagram: { title: "إنستغرام", note: "جديد الرفوف والعروض أولاً بأول", cta: "تابعنا" },
     },
     faq: {
-      eyebrow: { text: "أسئلة شائعة", accent: "常见问题" },
+      eyebrow: { text: "أسئلة شائعة" },
       title: "قبل أن تسأل",
       items: [
         { q: "هل المنتجات أصلية؟", a: "نعم، كل منتجاتنا صينية أصلية بتغليفها كما وصلت، دون إعادة تعبئة." },
@@ -157,9 +154,7 @@ const ar = {
       },
       success: {
         title: "وصلت رسالتك، شكراً!",
-        before: "سنردّ عليك في أقرب وقت. ",
-        accent: "谢谢",
-        after: "، نتمنّى لك يوماً مليئاً بالبركة.",
+        text: "سنردّ عليك في أقرب وقت. شكراً لك، ونتمنّى لك يوماً مليئاً بالبركة.",
         noWindow: "لم تُفتح نافذة واتساب؟",
         openHere: "افتحها من هنا",
         another: "إرسال رسالة أخرى",
@@ -181,7 +176,7 @@ type Messages = typeof ar;
 const zh: Messages = {
   sep: "，",
   newWindow: "（在新窗口打开）",
-  storeAlt: (sign: string) => `门店外观和「${sign}」招牌`,
+  storeAlt: "门店外观和「琳达的中国之家」招牌",
 
   about: {
     meta: {
@@ -189,7 +184,7 @@ const zh: Messages = {
       description: (name: string) => `了解 ${name} 的故事、店标上「福」字的寓意，以及我们这家中国零食小店的用心之处。`,
     },
     logoAlt: (name: string) => `${name} 店标：一个倒贴的「福」字`,
-    eyebrow: { text: "关于我们", accent: "من نحن" },
+    eyebrow: { text: "关于我们" },
     title: { line1: "小小一间店", line2: "装满地道中国味" },
     intro: {
       sm: "专营中国零食、甜点、饮料和节庆装饰，件件都是原装正品，包装和从国内运来时一模一样。",
@@ -197,24 +192,23 @@ const zh: Messages = {
         " 是一家专营中国零食、甜点、饮料和节庆装饰的小店。我们只卖原装正品，包装原封不动，让你在这里也能吃到国内大家真正爱吃的那一口。",
     },
     fu: {
-      tag: "بركة",
-      tagLang: "ar",
+      tag: "店标寓意",
       title: "店标为什么是一个「福」？",
       text: "「福」代表福气、幸福和好运。过年时家家户户把它贴在门上，还特意倒着贴，就像你在这里看到的一样，图的就是「福到了」这个好彩头。",
       why: "我们把这个习俗带到了这里，也常讲给店里的阿拉伯顾客听：希望每一位进店的客人，都能带一点福气回家。",
     },
     values: {
-      eyebrow: { text: "我们的承诺", accent: "ما نلتزم به" },
+      eyebrow: { text: "我们的承诺" },
       title: "为什么选择我们",
       items: [
-        { glyph: "真", title: "正宗原装", text: "中国原装正品，包装原封不动，绝不拆包分装。" },
-        { glyph: "选", title: "用心挑选", text: "从甜到辣，每一款都是我们亲自挑选上架。" },
-        { glyph: "新", title: "常换常新", text: "新品源源不断到店，每次来都有新发现。" },
-        { glyph: "笑", title: "热情服务", text: "帮你挑到合口味的零食，或最合适的伴手礼。" },
+        { icon: "authentic" as const, title: "正宗原装", text: "中国原装正品，包装原封不动，绝不拆包分装。" },
+        { icon: "choice" as const, title: "用心挑选", text: "从甜到辣，每一款都是我们亲自挑选上架。" },
+        { icon: "fresh" as const, title: "常换常新", text: "新品源源不断到店，每次来都有新发现。" },
+        { icon: "service" as const, title: "热情服务", text: "帮你挑到合口味的零食，或最合适的伴手礼。" },
       ],
     },
     story: {
-      eyebrow: { text: "我们的故事", accent: "حكايتنا" },
+      eyebrow: { text: "我们的故事" },
       title: "从一排小货架，到满屋好味道",
       beforeName: "",
       afterName: (year: number) => ` 创立于 ${year} 年，初衷很简单：让我们爱吃的中国零食，人人都能买得到。`,
@@ -234,7 +228,6 @@ const zh: Messages = {
         `${name} 的地址、营业时间和到店路线：${address}，${landmark}。`,
     },
     title: "欢迎光临",
-    accent: "زورونا",
     intro: {
       sm: "欢迎来店里亲口尝尝，我们等你来。",
       md: "欢迎来店里亲口尝尝，满架都是好味道，店员随时帮你挑选。",
@@ -243,7 +236,7 @@ const zh: Messages = {
       title: "怎么找到我们",
       colon: "：",
       before: { sm: "认准红灯笼和招牌", md: "认准门口的红灯笼和竖排招牌" },
-      sign: (sign: string) => `「${sign}」`,
+      sign: "「琳达的中国之家」",
       after: { sm: "", md: "，就在玻璃门旁边。" },
     },
     address: {
@@ -272,7 +265,7 @@ const zh: Messages = {
       open: "在 Google 地图中打开",
     },
     shelf: {
-      eyebrow: { text: "店内好物", accent: "داخل المتجر" },
+      eyebrow: { text: "店内好物" },
       title: "货架上都有什么",
       all: "全部分类",
     },
@@ -289,7 +282,6 @@ const zh: Messages = {
         `通过 WhatsApp、电话或 Instagram 联系 ${name}，咨询商品或预订店里暂时没有的商品。`,
     },
     title: "联系我们",
-    accent: "تواصل معنا",
     intro: {
       sm: "咨询商品或想找某样货品，都欢迎联系我们。",
       md: "无论是咨询商品、想要店里暂时没有的货品，还是意见建议，都欢迎告诉我们。",
@@ -301,7 +293,7 @@ const zh: Messages = {
       instagram: { title: "Instagram", note: "新品上架和优惠活动抢先看", cta: "关注我们" },
     },
     faq: {
-      eyebrow: { text: "常见问题", accent: "أسئلة شائعة" },
+      eyebrow: { text: "常见问题" },
       title: "你可能想问",
       items: [
         { q: "商品都是正品吗？", a: "是的，所有商品都是中国原装正品，保持原包装，绝不拆包分装。" },
@@ -329,9 +321,7 @@ const zh: Messages = {
       },
       success: {
         title: "感谢你的留言！",
-        before: "我们会尽快回复你。",
-        accent: "شكراً",
-        after: "，祝你福气满满！",
+        text: "我们会尽快回复你。谢谢，祝你福气满满！",
         noWindow: "WhatsApp 没有自动打开？",
         openHere: "点这里打开",
         another: "再发一条留言",
