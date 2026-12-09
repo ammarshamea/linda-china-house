@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Linda China House
 
-## Getting Started
+موقع تعريفي لمتجر Linda China House للسناك والمنتجات الصينية. عربي باتجاه RTL، مبني بـ Next.js وTailwind CSS.
 
-First, run the development server:
+## التشغيل
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # للتطوير على http://localhost:3000
+npm run build    # بناء نسخة الإنتاج
+npm start        # تشغيل نسخة الإنتاج
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## تعديل المحتوى
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **المنتجات والأسعار والفئات وبيانات التواصل:** `src/lib/data.ts`
+- **ساعات الدوام لشارة «مفتوح الآن»:** `src/components/visit/location.ts`
+- **الصور:** `public/products/p{رقم}.webp` و`public/brand/`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+البيانات الحالية (العنوان والأرقام والأسعار) وهمية للتجربة، ويجب استبدالها قبل النشر.
 
-## Learn More
+## الصفحات
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| المسار | الصفحة |
+|---|---|
+| `/` | الرئيسية مع انترو الشعار |
+| `/products` | المنتجات مع الفلترة والترتيب وترقيم الصفحات |
+| `/products/[slug]` | صفحة المنتج |
+| `/categories` | الفئات |
+| `/about` | من نحن |
+| `/visit` | زورونا |
+| `/contact` | تواصل معنا (النموذج يفتح واتساب برسالة جاهزة) |
