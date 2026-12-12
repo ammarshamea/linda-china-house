@@ -32,13 +32,14 @@ export default function LoginForm({ lang }: { lang: Lang }) {
 
   const field = "flex flex-col gap-1.5 text-start";
   return (
-    <form onSubmit={submit} className="flex w-full flex-col gap-4" noValidate>
+    // method="post" and inputs without `name`: if the page is submitted before it finishes loading,
+    // nothing typed ends up in the address bar or the server logs.
+    <form onSubmit={submit} method="post" className="flex w-full flex-col gap-4" noValidate>
       <label className={field} htmlFor="login-email">
         <span className="text-sm font-semibold text-ink">{t.login.email}</span>
         <input
           id="login-email"
           type="email"
-          name="email"
           autoComplete="username"
           inputMode="email"
           autoFocus
@@ -59,7 +60,6 @@ export default function LoginForm({ lang }: { lang: Lang }) {
           <input
             id="login-password"
             type={show ? "text" : "password"}
-            name="password"
             autoComplete="current-password"
             dir="ltr"
             required
@@ -70,15 +70,18 @@ export default function LoginForm({ lang }: { lang: Lang }) {
             }}
             aria-invalid={!!error}
             aria-describedby={error ? "login-error" : undefined}
-            className={`${inputClass} h-12 pe-20`}
+            className={`${inputClass} h-12 ${lang === "ar" ? "pr-12" : "pl-12"}`}
           />
+          {/* Show or hide the password: an eye icon at the start of the field */}
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
             aria-pressed={show}
-            className="absolute inset-y-1.5 end-1.5 rounded-lg px-3 text-[13px] font-semibold text-muted hover:bg-black/5 hover:text-ink"
+            aria-label={show ? t.login.hide : t.login.show}
+            title={show ? t.login.hide : t.login.show}
+            className="absolute inset-y-1.5 start-1.5 grid w-9 place-items-center rounded-lg text-muted transition-colors hover:bg-black/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-red"
           >
-            {show ? t.login.hide : t.login.show}
+            <Icon d={show ? icons.eyeOff : icons.eye} size={19} />
           </button>
         </span>
       </label>

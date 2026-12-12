@@ -37,7 +37,7 @@ export default function PasswordForm({ lang }: { lang: Lang }) {
 
   return (
     <Card title={p.title} text={p.text}>
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form onSubmit={submit} method="post" className="flex flex-col gap-4">
         <div className="grid gap-4 md:grid-cols-3">
           <Field label={p.current} htmlFor="pw-current">
             {input("pw-current", current, setCurrent, "current-password")}
