@@ -1,15 +1,48 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveTheme } from "@/app/[lang]/admin/actions";
 import type { Lang } from "@/i18n/config";
 import { admin } from "@/i18n/messages/admin";
 import type { ThemeSettings } from "@/lib/store-settings";
+import { ChristmasIcons, CnyIcons } from "@/themes";
 import { themeIds, themes } from "@/themes/registry";
 import type { ThemeId } from "@/themes/types";
 import { errorText } from "./errors";
 import { btn, Card, inputClass, Status } from "./ui";
+
+/** A small scene for each theme, so the owner sees what it looks like before choosing. */
+function ThemePreview({ id }: { id: ThemeId }) {
+  const scene =
+    id === "christmas" ? (
+      <>
+        <ChristmasIcons.Snowflake size={22} className="absolute start-3 top-3 opacity-80" />
+        <ChristmasIcons.Tree size={86} />
+        <ChristmasIcons.Gift size={40} tone="gold" className="-ms-3 self-end" />
+        <ChristmasIcons.Ornament size={26} tone="red" className="lch-sway absolute end-4 top-0" />
+      </>
+    ) : id === "cny" ? (
+      <>
+        <CnyIcons.Lantern size={50} className="lch-sway absolute start-4 top-0" />
+        <CnyIcons.Goat size={80} />
+        <CnyIcons.Coin size={26} className="self-end" />
+        <CnyIcons.Lantern size={36} className="lch-sway absolute end-5 top-0 [--sway-delay:-1.5s]" />
+      </>
+    ) : (
+      <span className="grid size-16 place-items-center rounded-full bg-white shadow">
+        <Image src="/brand/logo.svg" alt="" width={48} height={48} />
+      </span>
+    );
+  const bg =
+    id === "christmas"
+      ? "bg-[linear-gradient(160deg,#0F5132_0%,#1F6B3A_55%,#A3121A_130%)]"
+      : id === "cny"
+        ? "bg-[linear-gradient(160deg,#C8070A_0%,#8E0B0E_70%,#D4A13C_140%)]"
+        : "bg-[linear-gradient(160deg,#F7F1E8_0%,#F0E2CC_100%)]";
+  return <span className={`relative flex h-28 items-end justify-center gap-1 overflow-hidden rounded-2xl pb-2 ${bg}`}>{scene}</span>;
+}
 
 export default function ThemeForm({ lang, initial, active }: { lang: Lang; initial: ThemeSettings; active: ThemeId }) {
   const t = admin[lang];
@@ -38,11 +71,16 @@ export default function ThemeForm({ lang, initial, active }: { lang: Lang; initi
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
       <Card>
-        <p className="flex items-center gap-2.5 text-[15px]">
-          <span className="text-muted">{th.now}:</span>
-          {swatch(active)}
-          <strong>{themes[active].label[lang]}</strong>
-        </p>
+        <div className="grid items-center gap-4 sm:grid-cols-[220px_1fr]">
+          <ThemePreview id={active} />
+          <p className="flex flex-col gap-1">
+            <span className="text-sm font-semibold text-muted">{th.now}</span>
+            <strong className="flex items-center gap-2.5 font-display text-2xl">
+              {swatch(active)}
+              {themes[active].label[lang]}
+            </strong>
+          </p>
+        </div>
       </Card>
 
       <Card title={th.mode}>
@@ -63,10 +101,17 @@ export default function ThemeForm({ lang, initial, active }: { lang: Lang; initi
         <Card title={th.choose}>
           <div className="grid gap-3 sm:grid-cols-3">
             {themeIds.map((id) => (
-              <label key={id} className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 ${form.manual === id ? "border-red" : "border-line"}`}>
-                <input type="radio" name="manual" className="accent-red" checked={form.manual === id} onChange={() => update({ ...form, manual: id })} />
-                {swatch(id)}
-                <span className="font-semibold">{themes[id].label[lang]}</span>
+              <label
+                key={id}
+                className={`flex cursor-pointer flex-col gap-3 rounded-3xl border-2 p-2.5 transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-red/30 ${
+                  form.manual === id ? "border-red bg-red-soft/30 shadow-[0_16px_30px_-20px_rgba(200,7,10,0.8)]" : "border-line hover:border-line-strong"
+                }`}
+              >
+                <ThemePreview id={id} />
+                <span className="flex items-center gap-2.5 px-1.5 pb-1">
+                  <input type="radio" name="manual" className="accent-red" checked={form.manual === id} onChange={() => update({ ...form, manual: id })} />
+                  <span className="font-semibold">{themes[id].label[lang]}</span>
+                </span>
               </label>
             ))}
           </div>

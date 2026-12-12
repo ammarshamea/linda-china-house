@@ -3,8 +3,6 @@ export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
-/** The single dashboard account. Owners sign in with a numeric PIN only; this email stays hidden. */
-export const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@lindachinahouse.app";
 
 export function assertSupabaseEnv() {
   if (!SUPABASE_URL || !SUPABASE_KEY) {

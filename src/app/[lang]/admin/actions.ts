@@ -7,11 +7,10 @@ import { adminClientOrNull } from "@/lib/admin/auth";
 import type { ActionResult, CategoryInput, ProductInput, SettingsInput } from "@/lib/admin/types";
 import { STORE_TAG } from "@/lib/db";
 import { normalizeSettings, type ThemeSettings } from "@/lib/store-settings";
-import { ADMIN_EMAIL } from "@/lib/supabase/env";
 import { sessionClient } from "@/lib/supabase/server";
 import { isThemeId } from "@/themes/registry";
 
-const PIN = /^\d{6,12}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const fail = (error: string, field?: string): ActionResult => ({ ok: false, error, field });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -27,14 +26,21 @@ function refresh() {
 
 // ---------------------------------------------------------------- session
 
-export async function login(lang: string, pin: string): Promise<ActionResult> {
+export async function login(lang: string, email: string, password: string): Promise<ActionResult> {
   const l = isLang(lang) ? lang : "zh";
-  if (!PIN.test(pin)) return fail("invalidPin");
+  const address = text(email, 254).toLowerCase();
+  if (!EMAIL.test(address) || !password) return fail("invalidLogin");
   const supabase = await sessionClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password: pin });
+  const { error } = await supabase.auth.signInWithPassword({ email: address, password });
   if (error) {
     await wait(800); // slows down guessing
-    return fail(error.status === 400 || error.code === "invalid_credentials" ? "wrongPin" : "loginFailed");
+    return fail(error.status === 400 || error.code === "invalid_credentials" ? "wrongLogin" : "loginFailed");
+  }
+  // A Supabase account alone is not enough: it must also be listed in public.admins.
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (!isAdmin) {
+    await supabase.auth.signOut();
+    return fail("notAdmin");
   }
   redirect(`/${l}/admin`);
 }
@@ -45,18 +51,21 @@ export async function logout(lang: string) {
   redirect(`/${isLang(lang) ? lang : "zh"}/admin/login`);
 }
 
-export async function changePin(current: string, next: string): Promise<ActionResult> {
+export async function changePassword(current: string, next: string): Promise<ActionResult> {
   const supabase = await adminClientOrNull();
   if (!supabase) return fail("notAllowed");
-  if (!PIN.test(next)) return fail("invalidPin", "next");
-  // Confirm the current PIN before changing it.
-  const check = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password: current });
+  if (next.length < 8 || next.length > 72) return fail("weakPassword", "next");
+  const { data } = await supabase.auth.getUser();
+  const email = data.user?.email;
+  if (!email) return fail("notAllowed");
+  // Confirm the current password before changing it.
+  const check = await supabase.auth.signInWithPassword({ email, password: current });
   if (check.error) {
     await wait(800);
-    return fail("wrongPin", "current");
+    return fail("wrongPassword", "current");
   }
   const { error } = await supabase.auth.updateUser({ password: next });
-  if (error) return fail("error");
+  if (error) return fail(error.code === "weak_password" ? "weakPassword" : "error");
   return { ok: true };
 }
 

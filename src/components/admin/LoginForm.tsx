@@ -5,84 +5,91 @@ import { login } from "@/app/[lang]/admin/actions";
 import type { Lang } from "@/i18n/config";
 import { admin } from "@/i18n/messages/admin";
 import { errorText } from "./errors";
-import { btn } from "./ui";
+import { Icon, icons } from "./Decor";
+import { btn, inputClass } from "./ui";
 
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"];
-
-/** PIN-only sign in: a numeric field plus an on-screen keypad. */
+/** Supabase email and password sign in. */
 export default function LoginForm({ lang }: { lang: Lang }) {
   const t = admin[lang];
-  const [pin, setPin] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  function submit(e?: React.FormEvent) {
-    e?.preventDefault();
-    if (!/^\d{6,12}$/.test(pin)) return setError(t.login.invalid);
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.trim() || !password) return setError(t.login.invalid);
     setError("");
     start(async () => {
-      const res = await login(lang, pin);
+      const res = await login(lang, email, password);
       if (res && !res.ok) {
         setError(errorText(t, res.error));
-        setPin("");
+        setPassword("");
       }
     });
   }
 
-  const press = (k: string) => {
-    setError("");
-    if (k === "⌫") setPin((p) => p.slice(0, -1));
-    else if (k) setPin((p) => (p.length < 12 ? p + k : p));
-  };
-
+  const field = "flex flex-col gap-1.5 text-start";
   return (
-    <form onSubmit={submit} className="flex w-full flex-col gap-4">
-      <label htmlFor="pin" className="sr-only">
-        {t.login.pin}
+    <form onSubmit={submit} className="flex w-full flex-col gap-4" noValidate>
+      <label className={field} htmlFor="login-email">
+        <span className="text-sm font-semibold text-ink">{t.login.email}</span>
+        <input
+          id="login-email"
+          type="email"
+          name="email"
+          autoComplete="username"
+          inputMode="email"
+          autoFocus
+          dir="ltr"
+          required
+          value={email}
+          onChange={(e) => {
+            setError("");
+            setEmail(e.target.value);
+          }}
+          aria-invalid={!!error}
+          className={`${inputClass} h-12 text-start`}
+        />
       </label>
-      <input
-        id="pin"
-        type="password"
-        inputMode="numeric"
-        pattern="[0-9]*"
-        autoComplete="current-password"
-        autoFocus
-        dir="ltr"
-        maxLength={12}
-        value={pin}
-        onChange={(e) => {
-          setError("");
-          setPin(e.target.value.replace(/\D/g, "").slice(0, 12));
-        }}
-        aria-invalid={!!error}
-        aria-describedby={error ? "pin-error" : undefined}
-        placeholder="••••••"
-        className="w-full rounded-2xl border border-line-strong bg-[#FBF7F1] px-4 py-3.5 text-center text-2xl tracking-[0.5em] outline-none focus:border-red focus:ring-2 focus:ring-red/15"
-      />
+      <label className={field} htmlFor="login-password">
+        <span className="text-sm font-semibold text-ink">{t.login.password}</span>
+        <span className="relative flex">
+          <input
+            id="login-password"
+            type={show ? "text" : "password"}
+            name="password"
+            autoComplete="current-password"
+            dir="ltr"
+            required
+            value={password}
+            onChange={(e) => {
+              setError("");
+              setPassword(e.target.value);
+            }}
+            aria-invalid={!!error}
+            aria-describedby={error ? "login-error" : undefined}
+            className={`${inputClass} h-12 pe-20`}
+          />
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            aria-pressed={show}
+            className="absolute inset-y-1.5 end-1.5 rounded-lg px-3 text-[13px] font-semibold text-muted hover:bg-black/5 hover:text-ink"
+          >
+            {show ? t.login.hide : t.login.show}
+          </button>
+        </span>
+      </label>
       {error && (
-        <p id="pin-error" role="alert" className="text-sm font-semibold text-red-deep">
+        <p id="login-error" role="alert" className="rounded-xl bg-red-soft px-3.5 py-2.5 text-sm font-semibold text-red-deep">
           {error}
         </p>
       )}
-      <div dir="ltr" className="grid grid-cols-3 gap-2.5">
-        {KEYS.map((k, i) =>
-          k ? (
-            <button
-              key={i}
-              type="button"
-              onClick={() => press(k)}
-              aria-label={k === "⌫" ? "⌫" : k}
-              className="h-14 rounded-2xl border border-line bg-white text-xl font-semibold text-ink transition-colors hover:border-red hover:text-red active:bg-red-soft"
-            >
-              {k}
-            </button>
-          ) : (
-            <span key={i} />
-          ),
-        )}
-      </div>
-      <button type="submit" className={`${btn.primary} h-13 w-full text-base`} disabled={pending}>
+      <button type="submit" className={`${btn.primary} mt-1 h-12 w-full text-base shadow-[0_12px_24px_-12px_rgba(200,7,10,0.7)]`} disabled={pending}>
         {pending ? "…" : t.login.submit}
+        {!pending && <Icon d={icons.arrow} size={18} className="rtl:rotate-180" />}
       </button>
     </form>
   );

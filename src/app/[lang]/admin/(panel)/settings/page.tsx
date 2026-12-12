@@ -1,5 +1,5 @@
 import PageTitle from "@/components/admin/PageTitle";
-import PinForm from "@/components/admin/PinForm";
+import PasswordForm from "@/components/admin/PasswordForm";
 import SettingsForm from "@/components/admin/SettingsForm";
 import { admin } from "@/i18n/messages/admin";
 import { getLang } from "@/i18n/server";
@@ -17,7 +17,7 @@ export default async function SettingsAdmin() {
       <PageTitle title={t.title} text={t.text} />
       <div className="flex flex-col gap-8">
         <SettingsForm lang={lang} initial={settings} />
-        <PinForm lang={lang} />
+        <PasswordForm lang={lang} />
       </div>
     </>
   );

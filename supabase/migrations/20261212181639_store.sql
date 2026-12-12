@@ -139,3 +139,16 @@ create policy "admins delete media" on storage.objects for delete to authenticat
 -- Removing a file looks it up first, so admins also need to read the rows (visitors use public URLs).
 create policy "admins read media" on storage.objects for select to authenticated
   using (bucket_id = 'media' and (select public.is_admin()));
+
+-- ---------------------------------------------------------------- explicit grants
+-- Visitors only read; signed-in writes are still limited to admins by the policies above.
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.products, public.settings to anon, authenticated;
+grant insert, update, delete on public.categories, public.products to authenticated;
+grant update on public.settings to authenticated;
+revoke all on public.admins from anon, authenticated;
+
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+revoke execute on function public.delete_category(bigint, bigint) from public, anon;
+grant execute on function public.delete_category(bigint, bigint) to authenticated;

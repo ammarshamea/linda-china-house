@@ -16,10 +16,15 @@ export const btn = {
 
 export function Card({ title, text, children, className = "" }: { title?: string; text?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-3xl border border-line bg-white p-5 md:p-7 ${className}`}>
+    <section className={`rounded-3xl border border-line bg-white p-5 shadow-[0_18px_40px_-34px_rgba(92,6,8,0.35)] md:p-7 ${className}`}>
       {(title || text) && (
         <header className="mb-5 flex flex-col gap-1">
-          {title && <h2 className="font-display text-xl font-bold md:text-2xl">{title}</h2>}
+          {title && (
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-bold md:text-2xl">
+              <span aria-hidden="true" className="size-2 rotate-45 rounded-[2px] bg-[#D4A13C]" />
+              {title}
+            </h2>
+          )}
           {text && <p className="text-sm leading-6 text-muted">{text}</p>}
         </header>
       )}

@@ -4,7 +4,7 @@ import type { Lang } from "@/i18n/config";
 import { sessionClient } from "@/lib/supabase/server";
 
 /**
- * Supabase client for a signed-in dashboard user, or a redirect to the PIN screen.
+ * Supabase client for a signed-in dashboard user, or a redirect to the sign in page.
  * Writes are also guarded by row level security (only accounts in public.admins).
  */
 export async function requireAdmin(lang: Lang) {

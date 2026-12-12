@@ -9,10 +9,16 @@ export function errorText(t: AdminText, code: string) {
       return t.products.slugTaken;
     case "slugInvalid":
       return t.products.slugInvalid;
-    case "wrongPin":
+    case "wrongLogin":
       return t.login.wrong;
-    case "invalidPin":
+    case "invalidLogin":
       return t.login.invalid;
+    case "notAdmin":
+      return t.login.notAdmin;
+    case "wrongPassword":
+      return t.settings.password.wrong;
+    case "weakPassword":
+      return t.settings.password.tooShort;
     case "loginFailed":
       return t.login.failed;
     default:

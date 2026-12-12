@@ -4,7 +4,7 @@
 
 - **الموقع:** Next.js 16 وTailwind CSS، ويُستضاف على Vercel.
 - **البيانات:** Supabase (المجاني). المنتجات والتصنيفات والإعدادات في Postgres، والصور في Storage، والدخول عبر Auth.
-- **لوحة الإدارة:** `/admin`، والدخول برقم سري من أرقام فقط.
+- **لوحة الإدارة:** `/admin`، والدخول بالبريد الإلكتروني وكلمة المرور (Supabase Auth). لا يدخل إلا الحسابات المضافة إلى جدول `admins`.
 
 ## الصفحات
 
@@ -24,7 +24,7 @@
 - **التصنيفات:** إضافة وتعديل وحذف مع صورة وترتيب. عند حذف تصنيف فيه منتجات تسأل اللوحة أولاً إلى أي تصنيف تُنقل.
 - **إعدادات المحل:** واتساب والهاتف وإنستغرام والعنوان وساعات الدوام لكل يوم (بتوقيت دمشق). تظهر في كل الموقع من مكان واحد.
 - **الثيمات:** عادي، عيد الميلاد، رأس السنة الصينية. تشغيل يدوي، أو حسب التاريخ فيتفعّل الثيم ويطفأ وحده.
-- **تغيير الرقم السري:** من صفحة إعدادات المحل.
+- **تغيير كلمة المرور:** من صفحة إعدادات المحل.
 
 كل حفظ يظهر في الموقع فوراً.
 
@@ -41,11 +41,13 @@ npx supabase status -o env      # منه تأخذ API_URL و PUBLISHABLE_KEY و 
 انسخ `.env.example` إلى `.env.local` واملأه من ناتج الأمر السابق، ثم:
 
 ```bash
-node --env-file=.env.local scripts/create-admin.mjs 12345678   # الرقم السري، من 6 إلى 12 رقماً
+node --env-file=.env.local scripts/create-admin.mjs you@example.com "كلمة-مرور-للتجربة"
 npm run dev
 ```
 
 `npx supabase db reset` يعيد قاعدة البيانات المحلية إلى البيانات الأولية (`supabase/seed.sql`)، وبعده أعد تشغيل `create-admin`.
+
+`npm run build` و`npm start` يستخدمان `.env.production.local` إن وُجد (مشروع Supabase السحابي)، و`npm run dev` يستخدم `.env.local` (المحلي).
 
 ## النشر (Supabase المجاني + Vercel)
 
@@ -53,24 +55,27 @@ npm run dev
 
 ### 1. مشروع Supabase
 
-1. أنشئ مشروعاً جديداً على [supabase.com](https://supabase.com) (الخطة المجانية). اختر منطقة قريبة، مثل Frankfurt.
-2. من **Project Settings ← API Keys** خذ: رابط المشروع (Project URL)، والمفتاح العام (Publishable key)، والمفتاح السري (Secret key).
-3. من **Authentication ← Sign In / Providers** أوقف خيار **Allow new users to sign up**، حتى لا يستطيع أحد إنشاء حساب.
-4. ارفع الجداول والبيانات الأولية من جهازك:
+المشروع موجود وجاهز: **linda-china-house** (المعرّف `jogtzylklnobdiwykopq`، منطقة Frankfurt)، وفيه الجداول وصلاحيات الحماية والبيانات الأولية ومخزن الصور. بقيت خطوتان من حسابك:
 
-```bash
-npx supabase login
-npx supabase link --project-ref <معرّف-المشروع>
-npx supabase db push --include-seed
+1. **أنشئ حساب الدخول:** من **Authentication ← Users ← Add user ← Create new user**، اكتب بريدك وكلمة مرور قوية وفعّل **Auto Confirm User**.
+2. **أعطه صلاحية اللوحة:** من **SQL Editor** شغّل (مع بريدك):
+
+```sql
+insert into public.admins (user_id)
+select id from auth.users where email = 'you@example.com';
 ```
 
-5. أنشئ حساب لوحة الإدارة. ضع رابط المشروع والمفتاحين في ملف `.env.production.local` (لا يُرفع إلى GitHub)، ثم:
+3. من **Authentication ← Sign In / Providers** أوقف **Allow new users to sign up**، حتى لا يستطيع أحد إنشاء حساب.
+
+بديل الخطوتين 1 و2: ضع رابط المشروع والمفتاح السري (Project Settings ← API Keys) في `.env.production.local` على جهازك، ثم:
 
 ```bash
-node --env-file=.env.production.local scripts/create-admin.mjs <الرقم-السري>
+node --env-file=.env.production.local scripts/create-admin.mjs you@example.com "كلمة-المرور"
 ```
 
-نفس الأمر يعيد تعيين الرقم السري إذا نُسي.
+نفس الأمر يعيد تعيين كلمة المرور إذا نُسيت. وبدون كلمة مرور يعطي حساباً موجوداً صلاحية اللوحة فقط.
+
+لمشروع جديد من الصفر: `npx supabase link --project-ref <المعرّف>` ثم `npx supabase db push --include-seed`.
 
 ### 2. مشروع Vercel
 
@@ -81,6 +86,13 @@ node --env-file=.env.production.local scripts/create-admin.mjs <الرقم-ال�
 3. اضغط Deploy. بعدها كل push إلى `main` ينشر تلقائياً.
 
 المفتاح السري لا يوضع في Vercel. يُستخدم فقط مع سكربت `create-admin` على جهازك.
+
+الرابط والمفتاح العام للمشروع الحالي:
+
+- `NEXT_PUBLIC_SUPABASE_URL=https://jogtzylklnobdiwykopq.supabase.co`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_mQGiaEXdKN0W-lRsRKxBPA_D4OUZl2S`
+
+هذان عامّان أصلاً (يصلان إلى متصفح كل زائر)، والحماية من صلاحيات قاعدة البيانات.
 
 ### ملاحظات
 
