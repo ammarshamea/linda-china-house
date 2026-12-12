@@ -24,7 +24,7 @@ export async function proxy(request: NextRequest) {
   }
   const lang = adminMatch[1];
 
-  // Dashboard: refresh the Supabase session cookie and send signed-out visitors to the PIN screen.
+  // Dashboard: refresh the Supabase session cookie and send signed-out visitors to the sign in page.
   // Every page and Server Action under /admin checks the session again on the server.
   let response = NextResponse.next({ request });
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -37,20 +37,25 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data } = await supabase.auth.getClaims();
-  const signedIn = !!data?.claims;
+  // Ask the auth server (not only the cookie's signature): a session ended elsewhere, e.g. after a
+  // password change or a deleted account, must count as signed out here too, or the sign-in page
+  // and the dashboard would keep sending the visitor to each other.
+  const { data } = await supabase.auth.getUser();
+  const signedIn = !!data.user;
+  if (!signedIn && request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) {
+    await supabase.auth.signOut({ scope: "local" }); // clears the dead session cookies
+  }
   const isLogin = adminMatch[2] === "/login";
-  if (!signedIn && !isLogin) {
+  const redirectTo = (pathname: string) => {
     const url = request.nextUrl.clone();
-    url.pathname = `/${lang}/admin/login`;
+    url.pathname = pathname;
     url.search = "";
-    return NextResponse.redirect(url);
-  }
-  if (signedIn && isLogin) {
-    const url = request.nextUrl.clone();
-    url.pathname = `/${lang}/admin`;
-    return NextResponse.redirect(url);
-  }
+    const res = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => res.cookies.set(c));
+    return res;
+  };
+  if (!signedIn && !isLogin) return redirectTo(`/${lang}/admin/login`);
+  if (signedIn && isLogin) return redirectTo(`/${lang}/admin`);
   return response;
 }
 

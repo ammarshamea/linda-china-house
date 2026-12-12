@@ -16,6 +16,7 @@ const ITEMS = [
   { key: "categories", path: "/categories", icon: icons.grid },
   { key: "settings", path: "/settings", icon: icons.sliders },
   { key: "theme", path: "/theme", icon: icons.palette },
+  { key: "team", path: "/team", icon: icons.users, ownerOnly: true },
 ] as const;
 
 /** Link to the same dashboard page in the other language (full load: <html dir> changes). */
@@ -54,14 +55,14 @@ function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export default function AdminNav() {
+export default function AdminNav({ owner = false }: { owner?: boolean }) {
   const lang = useLang();
   const t = admin[lang].nav;
   const path = usePathname().replace(/\/$/, "");
   const base = `/${lang}/admin`;
   const [open, setOpen] = useState(false);
 
-  const links = ITEMS.map((it) => {
+  const links = ITEMS.filter((it) => owner || !("ownerOnly" in it)).map((it) => {
     const href = base + it.path;
     const on = it.path ? path.startsWith(href) : path === base;
     return (

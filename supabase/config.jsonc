@@ -472,6 +472,13 @@
     "backend": "postgres"
   },
 
+  // Dashboard accounts. The function checks the caller's token itself (owner only).
+  "functions": {
+    "admins": {
+      "verify_jwt": false
+    }
+  },
+
   // Experimental features may be deprecated any time
   "experimental": {
     // Configures S3 bucket URL, eg. <bucket_name>.s3-<region>.amazonaws.com
