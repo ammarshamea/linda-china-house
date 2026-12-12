@@ -1,21 +1,27 @@
 import type { NextConfig } from "next";
 
-// STATIC_EXPORT=true builds a plain static site into `out/` (used for GitHub Pages).
-// NEXT_PUBLIC_BASE_PATH is the sub-path the site is served from, e.g. "/linda-china-house".
-const staticExport = process.env.STATIC_EXPORT === "true";
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+// Pictures uploaded from the dashboard are served by Supabase Storage.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
+const isLocalSupabase = !!supabaseUrl && ["127.0.0.1", "localhost"].includes(supabaseUrl.hostname);
 
 const nextConfig: NextConfig = {
-  // Cache Components is not supported together with a static export yet.
-  cacheComponents: !staticExport,
-  partialPrefetching: !staticExport,
-  ...(staticExport && {
-    output: "export",
-    trailingSlash: true,
-    images: { loader: "custom", loaderFile: "./src/lib/imageLoader.ts" },
-  }),
-  ...(basePath && { basePath }),
-  // 404 page for URLs outside the /zh and /ar trees (there is no single root layout).
+  cacheComponents: true,
+  partialPrefetching: true,
+  images: {
+    remotePatterns: supabaseUrl
+      ? [
+          {
+            protocol: supabaseUrl.protocol.replace(":", "") as "http" | "https",
+            hostname: supabaseUrl.hostname,
+            port: supabaseUrl.port,
+            pathname: "/storage/v1/object/public/**",
+          },
+        ]
+      : [],
+    // Only for a local Supabase during development.
+    dangerouslyAllowLocalIP: isLocalSupabase,
+  },
+  // 404 page for URLs outside the /ar and /zh trees and the dashboard.
   experimental: { globalNotFound: true },
   turbopack: {
     rules: {

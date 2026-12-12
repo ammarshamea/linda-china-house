@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { useCatalog, useLang } from "@/i18n/client";
+import { useCatalog, useLang, useTheme } from "@/i18n/client";
+import { HeaderDecor } from "@/themes";
 import { basePath, langLabel, LANG_STORAGE_KEY, localePath, otherLang, switchLangPath, type Lang } from "@/i18n/config";
 import { common } from "@/i18n/messages/common";
 
@@ -23,15 +24,9 @@ const stripSlash = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
 export default function Header() {
   const lang = useLang();
   const { site } = useCatalog();
+  const theme = useTheme();
   const t = common[lang];
-  const path = stripSlash(usePathname());
   const [open, setOpen] = useState(false);
-
-  const links = NAV.map((key) => {
-    const href = localePath(lang, PATHS[key]);
-    const on = key === "home" ? path === href : path.startsWith(href);
-    return { key, href, on, label: t.nav[key] };
-  });
 
   return (
     <>
@@ -49,20 +44,13 @@ export default function Header() {
           </Link>
 
           <nav aria-label={t.nav.label} className="hidden gap-7 text-base font-medium lg:flex">
-            {links.map((l) => (
-              <Link
-                key={l.key}
-                href={l.href}
-                aria-current={l.on ? "page" : undefined}
-                className={l.on ? "border-b-2 border-red pb-1 text-red" : "pb-1 text-ink hover:text-red"}
-              >
-                {l.label}
-              </Link>
-            ))}
+            <Suspense fallback={<NavLinks lang={lang} path={null} variant="desktop" />}>
+              <ActiveNavLinks lang={lang} variant="desktop" />
+            </Suspense>
           </nav>
 
           <div className="flex flex-none items-center gap-2 md:gap-3">
-            <Suspense fallback={<LangSwitchLink lang={lang} href={`${basePath}${switchLangPath(path, otherLang(lang))}/`} label={t.nav.switchLanguage} />}>
+            <Suspense fallback={<LangSwitchLink lang={lang} href={`${basePath}/${otherLang(lang)}`} label={t.nav.switchLanguage} />}>
               <LangSwitch lang={lang} label={t.nav.switchLanguage} />
             </Suspense>
             <Link
@@ -89,21 +77,9 @@ export default function Header() {
         {open && (
           <nav id="mobile-menu" aria-label={t.nav.mobileLabel} className="border-t border-line bg-porcelain px-5 pb-5 lg:hidden">
             <ul className="flex flex-col">
-              {links.map((l) => (
-                <li key={l.key}>
-                  <Link
-                    href={l.href}
-                    onClick={() => setOpen(false)}
-                    aria-current={l.on ? "page" : undefined}
-                    className={`flex min-h-12 items-center justify-between border-b border-line text-lg font-semibold ${l.on ? "text-red" : "text-ink"}`}
-                  >
-                    {l.label}
-                    <span aria-hidden="true" className="text-muted rtl:rotate-180">
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              <Suspense fallback={<NavLinks lang={lang} path={null} variant="mobile" onNavigate={() => setOpen(false)} />}>
+                <ActiveNavLinks lang={lang} variant="mobile" onNavigate={() => setOpen(false)} />
+              </Suspense>
             </ul>
             <Link
               href={localePath(lang, "/visit")}
@@ -114,9 +90,51 @@ export default function Header() {
             </Link>
           </nav>
         )}
+        <HeaderDecor theme={theme} lang={lang} />
       </header>
     </>
   );
+}
+
+type NavProps = { lang: Lang; variant: "desktop" | "mobile"; onNavigate?: () => void };
+
+/** The current address is only known per request, so the active link streams in behind Suspense. */
+function ActiveNavLinks(props: NavProps) {
+  return <NavLinks {...props} path={stripSlash(usePathname())} />;
+}
+
+function NavLinks({ lang, path, variant, onNavigate }: NavProps & { path: string | null }) {
+  const t = common[lang];
+  return NAV.map((key) => {
+    const href = localePath(lang, PATHS[key]);
+    const on = path !== null && (key === "home" ? path === href : path.startsWith(href));
+    if (variant === "desktop")
+      return (
+        <Link
+          key={key}
+          href={href}
+          aria-current={on ? "page" : undefined}
+          className={on ? "border-b-2 border-red pb-1 text-red" : "pb-1 text-ink hover:text-red"}
+        >
+          {t.nav[key]}
+        </Link>
+      );
+    return (
+      <li key={key}>
+        <Link
+          href={href}
+          onClick={onNavigate}
+          aria-current={on ? "page" : undefined}
+          className={`flex min-h-12 items-center justify-between border-b border-line text-lg font-semibold ${on ? "text-red" : "text-ink"}`}
+        >
+          {t.nav[key]}
+          <span aria-hidden="true" className="text-muted rtl:rotate-180">
+            →
+          </span>
+        </Link>
+      </li>
+    );
+  });
 }
 
 /** Link to the same page in the other language. A full page load, because <html lang/dir> changes. */
@@ -124,7 +142,7 @@ function LangSwitch({ lang, label }: { lang: Lang; label: string }) {
   const path = stripSlash(usePathname());
   const query = useSearchParams().toString();
   const target = switchLangPath(path, otherLang(lang));
-  return <LangSwitchLink lang={lang} href={`${basePath}${target}/${query ? `?${query}` : ""}`} label={label} />;
+  return <LangSwitchLink lang={lang} href={`${basePath}${target}${query ? `?${query}` : ""}`} label={label} />;
 }
 
 function LangSwitchLink({ lang, href, label }: { lang: Lang; href: string; label: string }) {
@@ -138,6 +156,7 @@ function LangSwitchLink({ lang, href, label }: { lang: Lang; href: string; label
       onClick={() => {
         try {
           localStorage.setItem(LANG_STORAGE_KEY, to);
+          document.cookie = `${LANG_STORAGE_KEY}=${to}; path=/; max-age=31536000; samesite=lax`;
         } catch {}
       }}
       className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-white px-3 text-[15px] font-semibold text-ink hover:border-red hover:text-red sm:px-3.5"

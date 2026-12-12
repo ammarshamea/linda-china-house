@@ -1,12 +1,5 @@
 import type { ValueKind } from "@/components/ValueMark";
-// Home page curation: which products appear where. Product details come from @/lib/data,
-// texts from @/i18n/messages/home.
-
-export const heroProductId = 15;
-export const featuredIds = [15, 10, 7, 28, 18, 4, 25, 1]; // first 6 on phones, all 8 on desktop
-export const aboutImageIds = [1, 3];
-export const newArrivalIds = [28, 26, 29];
-export const newArrivalCategory = "noodles";
+// Home page: which products appear where is set per product in the dashboard (featured / new).
 
 // Store features: badge kind (see components/ValueMark) + key of the title/text in messages `features`.
 export const features: { key: "authentic" | "fresh" | "flavors" | "luck"; icon: ValueKind }[] = [

@@ -1,6 +1,5 @@
 import { info } from "@/i18n/messages/info";
 import { getCatalog } from "@/i18n/server";
-import { whatsappLink } from "@/lib/data";
 
 type Channel = {
   title: string;
@@ -24,7 +23,7 @@ const icons = {
  * call to action from md up.
  */
 export default async function ContactChannels() {
-  const { lang, site } = await getCatalog();
+  const { lang, site, whatsappLink } = await getCatalog();
   const t = info[lang];
   const text = t.contact.channels;
   const channels: Channel[] = [

@@ -3,12 +3,10 @@ export function AccentPair({ text }: { text: { text: string } }) {
   return <>{text.text}</>;
 }
 
-/** Shows the short wording on phones and the longer one from md up. */
+/**
+ * One wording for every screen size. (Texts used to have a short phone version and a long
+ * desktop version rendered side by side; now only the full one is rendered, so nothing repeats.)
+ */
 export function Fit({ text }: { text: { sm: string; md: string } }) {
-  return (
-    <>
-      <span className="md:hidden">{text.sm}</span>
-      <span className="hidden md:inline">{text.md}</span>
-    </>
-  );
+  return <>{text.md}</>;
 }

@@ -3,13 +3,13 @@ import Link from "next/link";
 import { localePath } from "@/i18n/config";
 import { home } from "@/i18n/messages/home";
 import { getCatalog } from "@/i18n/server";
-import { img } from "@/lib/data";
 import { Eyebrow } from "./Accent";
-import { aboutImageIds } from "./content";
 
 export default async function AboutBand() {
-  const { lang, site, productById } = await getCatalog();
+  const { lang, site, products, productsIn } = await getCatalog();
   const t = home[lang].about;
+  // Two lucky decorations next to the story, or any two products if that category is gone.
+  const pics = (productsIn("decorations").length >= 2 ? productsIn("decorations") : products).slice(0, 2);
   return (
     <section id="about" aria-labelledby="home-about" className="relative overflow-hidden bg-red-deep text-white">
       <Image
@@ -44,14 +44,13 @@ export default async function AboutBand() {
         </div>
 
         <div className="mt-2 grid min-w-0 grid-cols-2 gap-3 md:gap-5 lg:mt-0 lg:flex-[1_1_420px]">
-          {aboutImageIds.map((id, i) => {
-            const p = productById(id);
+          {pics.map((p, i) => {
             return (
               <span
-                key={id}
+                key={p.id}
                 className={`relative block aspect-[3/4] overflow-hidden rounded-t-[100px] rounded-b-2xl bg-tile lg:rounded-t-[200px] lg:rounded-b-3xl ${i === 1 ? "mt-8 lg:mt-14" : ""}`}
               >
-                <Image src={img(id)} alt={p.name} fill sizes="(min-width: 1024px) 280px, 45vw" className="object-cover" />
+                <Image src={p.image} alt={p.name} fill sizes="(min-width: 1024px) 280px, 45vw" className="object-cover" />
               </span>
             );
           })}

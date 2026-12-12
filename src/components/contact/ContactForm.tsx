@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { useLang } from "@/i18n/client";
+import { useCatalog } from "@/i18n/client";
 import { info, type InfoMessages } from "@/i18n/messages/info";
-import { site, whatsappLink } from "@/lib/data";
+import { BRAND } from "@/lib/catalog";
 
 type FormText = InfoMessages["contact"]["form"];
 type Fields = { name: string; phone: string; subject: string; message: string };
@@ -36,7 +36,7 @@ function validate(f: Fields, t: FormText): Errors {
 function buildMessage(f: Fields, t: FormText) {
   const w = t.whatsapp;
   return [
-    w.greeting(site.name),
+    w.greeting(BRAND),
     "",
     `${w.name}${f.name.trim()}`,
     `${w.phone}${toLatinDigits(f.phone.trim())}`,
@@ -51,7 +51,7 @@ const inputBase =
   "w-full rounded-xl border-[1.5px] bg-porcelain px-3.5 text-base text-ink placeholder:text-muted/70 focus:border-red focus:outline-none focus-visible:ring-2 focus-visible:ring-red/25 md:rounded-[14px] md:px-4";
 
 export default function ContactForm() {
-  const lang = useLang();
+  const { lang, whatsappLink } = useCatalog();
   const t = info[lang].contact.form;
   const id = useId();
   const [fields, setFields] = useState<Fields>(() => emptyFields(t));

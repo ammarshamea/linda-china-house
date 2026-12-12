@@ -1,12 +1,15 @@
+"use client";
+
 import ProductCard from "@/components/ProductCard";
 import type { Lang } from "@/i18n/config";
 import { productTexts } from "@/i18n/messages/products";
-import { catalog } from "@/lib/data";
+import { useCatalog, useTheme } from "@/i18n/client";
 import { PER_PAGE_WIDE, PRODUCT_CARD_SIZES, PRODUCT_GRID } from "./listing";
 
 /** Prerendered stand-in for the listing until the URL filters are read on the client. */
 export default function ProductBrowserFallback({ lang }: { lang: Lang }) {
-  const { products } = catalog(lang);
+  const { products } = useCatalog();
+  const theme = useTheme();
   return (
     <>
       <div className="mx-auto max-w-[1280px] px-5 md:px-12 md:pt-10" aria-hidden="true">
@@ -26,7 +29,7 @@ export default function ProductBrowserFallback({ lang }: { lang: Lang }) {
         <ul className={PRODUCT_GRID}>
           {products.slice(0, PER_PAGE_WIDE).map((p) => (
             <li key={p.id}>
-              <ProductCard product={p} lang={lang} sizes={PRODUCT_CARD_SIZES} />
+              <ProductCard product={p} lang={lang} theme={theme} sizes={PRODUCT_CARD_SIZES} />
             </li>
           ))}
         </ul>

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { localePath, type Lang } from "@/i18n/config";
 import { productTexts } from "@/i18n/messages/products";
-import { catalog, img, type Category } from "@/lib/data";
+import { countLabel, type Category } from "@/lib/catalog";
 
 /** Forward chevron: points right in Chinese, left in Arabic. */
 const Chevron = ({ size }: { size: number }) => (
@@ -14,17 +14,14 @@ const Chevron = ({ size }: { size: number }) => (
 type CardProps = { lang: Lang; category: Category };
 
 const href = (lang: Lang, c: Category) => localePath(lang, `/products?category=${c.slug}`);
-const countOf = (lang: Lang, c: Category) => {
-  const cat = catalog(lang);
-  return cat.countLabel(cat.productsIn(c.slug).length);
-};
+const countOf = (lang: Lang, c: Category) => countLabel(c.count, lang);
 
-function Thumbs({ ids, className, gap = "gap-2" }: { ids: number[]; className: string; gap?: string }) {
+function Thumbs({ srcs, className, gap = "gap-2" }: { srcs: string[]; className: string; gap?: string }) {
   return (
     <span className={`flex ${gap}`}>
-      {ids.map((id) => (
-        <span key={id} className={`relative block flex-none overflow-hidden bg-tile ${className}`}>
-          <Image src={img(id)} alt="" fill sizes="84px" className="object-cover" />
+      {srcs.map((src, i) => (
+        <span key={`${src}-${i}`} className={`relative block flex-none overflow-hidden bg-tile ${className}`}>
+          <Image src={src} alt="" fill sizes="84px" className="object-cover" />
         </span>
       ))}
     </span>
@@ -44,7 +41,7 @@ export function FeaturedCategoryCard({ lang, category }: CardProps) {
         <span aria-hidden="true" className="absolute -inset-2.5 rounded-full border-2 border-gold opacity-50 md:-inset-3.5" />
         <span className="absolute inset-0 overflow-hidden rounded-full bg-tile">
           <Image
-            src={img(category.cover)}
+            src={category.image}
             alt=""
             fill
             preload
@@ -59,7 +56,7 @@ export function FeaturedCategoryCard({ lang, category }: CardProps) {
         </span>
         <h2 className="font-display text-[30px] font-bold leading-[1.3] group-hover:text-red md:text-[44px]">{category.name}</h2>
         <span className="max-w-[560px] text-[15px] leading-[1.8] text-body md:text-lg">{category.desc}</span>
-        <Thumbs ids={category.thumbs} gap="gap-2 md:gap-3" className="h-[70px] w-14 rounded-xl md:h-[105px] md:w-[84px] md:rounded-2xl" />
+        <Thumbs srcs={category.thumbs} gap="gap-2 md:gap-3" className="h-[70px] w-14 rounded-xl md:h-[105px] md:w-[84px] md:rounded-2xl" />
         <span className="mt-1.5 flex flex-wrap items-center gap-4 md:mt-2">
           <span className="inline-flex min-h-12 items-center gap-2 rounded-full bg-red px-6 font-semibold text-white group-hover:bg-red-deep">
             {t.browse} <Chevron size={18} />
@@ -81,7 +78,7 @@ export function CategoryCard({ lang, category }: CardProps) {
     >
       <span className="relative size-[84px] overflow-hidden rounded-full border-4 border-porcelain bg-tile shadow-[0_0_0_1.5px_var(--color-line-strong)] md:row-span-2 md:size-[180px] md:border-[6px]">
         <Image
-          src={img(category.cover)}
+          src={category.image}
           alt=""
           fill
           sizes="(min-width: 768px) 180px, 84px"
@@ -97,7 +94,7 @@ export function CategoryCard({ lang, category }: CardProps) {
         <Chevron size={18} />
       </span>
       <span className="col-span-3 flex items-center justify-between gap-3 md:col-span-1 md:col-start-2 md:self-start">
-        <Thumbs ids={category.thumbs} className="h-[65px] w-[52px] rounded-[10px] md:h-[60px] md:w-12" />
+        <Thumbs srcs={category.thumbs} className="h-[65px] w-[52px] rounded-[10px] md:h-[60px] md:w-12" />
         <span className="hidden items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-red md:inline-flex">
           {count} <Chevron size={16} />
         </span>

@@ -1,12 +1,7 @@
-// Extra copy and helpers for the product detail page that are not part of the shared catalog in lib/data.ts.
+// Extra copy and helpers for the product detail page that are not part of the shared catalog (lib/catalog.ts).
 // Texts live in i18n/messages/products.ts; the helpers take the catalog resolved to the page's language.
 import { productTexts } from "@/i18n/messages/products";
-import type { Catalog, Product } from "@/lib/data";
-
-/** Products that show the "most requested" badge on their page. Edit freely. */
-const bestSellers = new Set(["strawberry-mochi", "cocoa-mochi", "chocolate-coffee-mochi"]);
-
-export const isBestSeller = (p: Product) => bestSellers.has(p.slug);
+import type { Catalog, Product } from "@/lib/catalog";
 
 /** Line under the title: the variant group's subtitle when there is one, otherwise "original pack". */
 export function subtitleFor(c: Catalog, p: Product): string {
@@ -17,7 +12,7 @@ export function subtitleFor(c: Catalog, p: Product): string {
 export function specsFor(c: Catalog, p: Product) {
   const t = productTexts[c.lang].product.specs;
   return [
-    { label: t.origin, value: t.originValue },
+    { label: t.origin, value: p.origin || t.originValue },
     { label: t.weight, value: p.weight },
     { label: t.packaging, value: p.category === "decorations" ? t.packagingOriginal : t.packagingSealed },
     { label: t.storage, value: t.storageByCategory[p.category] ?? t.storageDefault },

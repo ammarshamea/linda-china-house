@@ -3,15 +3,14 @@ import Link from "next/link";
 import { localePath } from "@/i18n/config";
 import { home } from "@/i18n/messages/home";
 import { getCatalog } from "@/i18n/server";
-import { formatPrice, img } from "@/lib/data";
-import { heroProductId } from "./content";
 
 const shadow = "shadow-[0_12px_30px_-12px_rgba(110,30,20,0.4)]";
 
 export default async function Hero() {
-  const { lang, categories, productById, products } = await getCatalog();
+  const { lang, categories, products, formatPrice } = await getCatalog();
   const t = home[lang].hero;
-  const hero = productById(heroProductId);
+  // The photo shows the first "most requested" product, otherwise the first featured one.
+  const hero = products.find((p) => p.bestSeller) ?? products.find((p) => p.featured) ?? products[0];
 
   return (
     <section className="overflow-hidden bg-sand">
@@ -28,8 +27,7 @@ export default async function Hero() {
               <span className="text-red">{t.titleHighlight}</span>
             </h1>
             <p className="max-w-[520px] text-base leading-[1.8] text-body md:text-[19px]">
-              <span className="md:hidden">{t.leadShort}</span>
-              <span className="hidden md:inline">{t.leadLong}</span>
+              {t.leadLong}
             </p>
           </div>
 
@@ -66,12 +64,13 @@ export default async function Hero() {
         </div>
 
         {/* Photo */}
+        {hero && (
         <div className="relative order-2 mb-2 mt-4 flex justify-center lg:order-none lg:my-0 lg:min-w-0 lg:flex-1">
           <div className="relative aspect-square w-[290px] max-w-full md:w-[420px] lg:w-[500px]">
             <div aria-hidden="true" className="absolute -inset-3 rounded-full border-2 border-gold opacity-55 lg:-inset-[18px]" />
             <div className="absolute inset-0 overflow-hidden rounded-full bg-[#EBD6BF] lg:shadow-[0_30px_60px_-30px_rgba(110,30,20,0.45)]">
               <Image
-                src={img(hero.id)}
+                src={hero.image}
                 alt={hero.name}
                 fill
                 sizes="(min-width: 1024px) 500px, (min-width: 768px) 420px, 290px"
@@ -91,13 +90,14 @@ export default async function Hero() {
               className={`absolute -inset-s-5 top-10 hidden flex-col gap-0.5 rounded-2xl bg-white px-4 py-3 text-ink hover:text-red lg:flex ${shadow}`}
             >
               <span className="text-xs text-muted">{t.bestSeller}</span>
-              <span className="text-[15px] font-semibold">{t.bestSellerName}</span>
+              <span className="text-[15px] font-semibold">{hero.name}</span>
               <span dir="ltr" className="text-start font-bold text-red rtl:text-right">
                 {formatPrice(hero.price)}
               </span>
             </Link>
           </div>
         </div>
+        )}
       </div>
     </section>
   );

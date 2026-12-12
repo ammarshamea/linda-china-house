@@ -4,7 +4,7 @@ import { useId, useRef, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
 import Pagination, { paginate } from "@/components/Pagination";
-import { useCatalog } from "@/i18n/client";
+import { useCatalog, useTheme } from "@/i18n/client";
 import { productTexts } from "@/i18n/messages/products";
 import { PER_PAGE_NARROW, PER_PAGE_WIDE, PRODUCT_CARD_SIZES, PRODUCT_GRID, SORTS, type Sort } from "./listing";
 
@@ -43,6 +43,7 @@ function pushUrl({ category, sort, page }: UrlUpdate) {
 export default function ProductBrowser() {
   const params = useSearchParams();
   const { lang, categories, categoryBySlug, products, productsIn } = useCatalog();
+  const theme = useTheme();
   const t = productTexts[lang].browser;
   const category = categoryBySlug(params.get("category") ?? "")?.slug ?? null;
   const sort = parseSort(params.get("sort"));
@@ -141,7 +142,7 @@ export default function ProductBrowser() {
         <ul className={PRODUCT_GRID}>
           {shown.map((p) => (
             <li key={p.id}>
-              <ProductCard product={p} lang={lang} sizes={PRODUCT_CARD_SIZES} />
+              <ProductCard product={p} lang={lang} theme={theme} sizes={PRODUCT_CARD_SIZES} />
             </li>
           ))}
         </ul>

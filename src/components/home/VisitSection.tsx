@@ -3,7 +3,6 @@ import Link from "next/link";
 import { localePath } from "@/i18n/config";
 import { home } from "@/i18n/messages/home";
 import { getCatalog } from "@/i18n/server";
-import { whatsappLink } from "@/lib/data";
 import { Eyebrow } from "./Accent";
 import { icons } from "./content";
 import SectionHeading from "./SectionHeading";
@@ -13,7 +12,7 @@ type Contact = { label: string; value: string; icon: string; href?: string; exte
 const card = "flex items-center gap-3.5 rounded-[18px] border border-line bg-white px-4 py-3.5 text-ink md:gap-4 md:rounded-[20px] md:px-[22px] md:py-5";
 
 export default async function VisitSection() {
-  const { lang, site } = await getCatalog();
+  const { lang, site, whatsappLink } = await getCatalog();
   const t = home[lang].visit;
 
   const contacts: Contact[] = [

@@ -1,6 +1,6 @@
-export const locales = ["zh", "ar"] as const;
+export const locales = ["ar", "zh"] as const;
 export type Lang = (typeof locales)[number];
-export const defaultLang: Lang = "zh";
+export const defaultLang: Lang = "ar";
 
 export const isLang = (value: string): value is Lang => (locales as readonly string[]).includes(value);
 export const dir = (lang: Lang) => (lang === "ar" ? "rtl" : "ltr");
@@ -12,7 +12,7 @@ export const langLabel: Record<Lang, string> = { zh: "中文", ar: "العربي
 /** HTML lang attribute value. */
 export const htmlLang: Record<Lang, string> = { zh: "zh-CN", ar: "ar" };
 
-/** The site is deployed under a sub-path on GitHub Pages; next/link adds it, plain URLs need it. */
+/** Optional sub-path the site is served under; next/link adds it, plain URLs need it. */
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 /**

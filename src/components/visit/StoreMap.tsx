@@ -75,7 +75,7 @@ export default async function StoreMap({ className = "" }: { className?: string 
         {/* Labels */}
         <g fontWeight="600" textAnchor="middle">
           <text x="640" y={MAIN_Y + 6} fontSize="17" fill="#8F7A6C">
-            {streetName(lang)}
+            {streetName(site)}
           </text>
           <text x="410" y="545" fontSize="16" fill="#6F7F4E">
             {t.visit.map.park}
@@ -115,11 +115,11 @@ export default async function StoreMap({ className = "" }: { className?: string 
               <strong dir="ltr" className="text-start font-display text-lg font-bold leading-tight rtl:text-right">
                 {site.name}
               </strong>
-              <span className="text-sm leading-6 text-body">{fullAddress(lang)}</span>
+              <span className="text-sm leading-6 text-body">{fullAddress(site, lang)}</span>
             </div>
           </div>
           <a
-            href={mapsSearchUrl(lang)}
+            href={mapsSearchUrl(site, lang)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 flex-none items-center gap-2 rounded-full bg-red px-4 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(110,30,20,0.6)] hover:bg-red-deep md:px-5"

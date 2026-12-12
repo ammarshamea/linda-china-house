@@ -15,7 +15,7 @@ type Props = {
 };
 
 /** Sand-coloured page banner with breadcrumb, used by the listing pages. */
-export default function PageHero({ lang, title, crumb, intro, introShort }: Props) {
+export default function PageHero({ lang, title, crumb, intro }: Props) {
   const t = common[lang];
   return (
     <section className="relative overflow-hidden bg-sand">
@@ -43,14 +43,7 @@ export default function PageHero({ lang, title, crumb, intro, introShort }: Prop
         <h1 className="font-display text-[34px] font-bold leading-[1.3] md:text-[52px]">
           {title}
         </h1>
-        {introShort ? (
-          <>
-            <p className="text-[15px] leading-[1.7] text-body md:hidden">{introShort}</p>
-            <p className="hidden max-w-[640px] text-lg leading-[1.8] text-body md:block">{intro}</p>
-          </>
-        ) : (
-          <p className="max-w-[640px] text-[15px] leading-[1.7] text-body md:text-lg md:leading-[1.8]">{intro}</p>
-        )}
+        <p className="max-w-[640px] text-[15px] leading-[1.7] text-body md:text-lg md:leading-[1.8]">{intro}</p>
       </div>
     </section>
   );

@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { lang as rootLang } from "next/root-params";
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
 import { defaultLang, isLang, localePath } from "@/i18n/config";
 import { common } from "@/i18n/messages/common";
 
@@ -9,6 +11,9 @@ export default async function NotFound() {
   const lang = value && isLang(value) ? value : defaultLang;
   const t = common[lang].notFound;
   return (
+    <>
+    <Header />
+    <main className="flex-1">
     <section className="mx-auto flex max-w-xl flex-col items-center gap-5 px-5 py-24 text-center">
       <Image src="/brand/logo.svg" alt="" width={96} height={96} className="rotate-180 opacity-90" />
       <h1 className="font-display text-4xl font-bold">{t.title}</h1>
@@ -22,5 +27,8 @@ export default async function NotFound() {
         </Link>
       </div>
     </section>
+    </main>
+    <Footer />
+    </>
   );
 }

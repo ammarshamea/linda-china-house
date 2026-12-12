@@ -3,12 +3,11 @@ import Link from "next/link";
 import { localePath } from "@/i18n/config";
 import { home } from "@/i18n/messages/home";
 import { getCatalog } from "@/i18n/server";
-import { img } from "@/lib/data";
 import { Eyebrow } from "./Accent";
 import SectionHeading from "./SectionHeading";
 
 export default async function CategoryStrip() {
-  const { lang, categories, countLabel, productsIn } = await getCatalog();
+  const { lang, categories, countLabel } = await getCatalog();
   const t = home[lang].categories;
   return (
     <section id="categories" aria-labelledby="home-cats" className="mx-auto max-w-[1280px] pb-2 pt-12 md:px-12 md:pb-8 md:pt-[104px]">
@@ -27,7 +26,7 @@ export default async function CategoryStrip() {
         </Link>
       </div>
 
-      <ul className="flex gap-3.5 overflow-x-auto px-5 pb-2 md:px-0 lg:grid lg:grid-cols-7 lg:gap-6 lg:overflow-visible lg:pb-0">
+      <ul className="flex gap-3.5 overflow-x-auto px-5 pb-2 md:px-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(130px,1fr))] lg:gap-6 lg:overflow-visible lg:pb-0">
         {categories.map((c) => (
           <li key={c.slug} className="w-[92px] flex-none md:w-[120px] lg:w-auto">
             <Link
@@ -36,7 +35,7 @@ export default async function CategoryStrip() {
             >
               <span className="relative block aspect-square w-full overflow-hidden rounded-full border-4 border-white bg-tile shadow-[0_0_0_1.5px_var(--color-line-strong)] transition-shadow group-hover:shadow-[0_0_0_2px_var(--color-red)] lg:border-[6px]">
                 <Image
-                  src={img(c.cover)}
+                  src={c.image}
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 160px, (min-width: 768px) 120px, 92px"
@@ -45,7 +44,7 @@ export default async function CategoryStrip() {
               </span>
               <span className="flex flex-col gap-0.5">
                 <strong className="text-[13px] leading-snug group-hover:text-red md:text-[17px]">{c.name}</strong>
-                <span className="hidden text-[13px] text-muted md:block">{countLabel(productsIn(c.slug).length)}</span>
+                <span className="hidden text-[13px] text-muted md:block">{countLabel(c.count)}</span>
               </span>
             </Link>
           </li>

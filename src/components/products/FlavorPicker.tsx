@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { localePath, type Lang } from "@/i18n/config";
 import { productTexts } from "@/i18n/messages/products";
-import type { Product } from "@/lib/data";
+import type { Product } from "@/lib/catalog";
 
 /** Flavor switcher: each option links to the sibling product's own page. */
 export default function FlavorPicker({ lang, product, variants }: { lang: Lang; product: Product; variants: Product[] }) {

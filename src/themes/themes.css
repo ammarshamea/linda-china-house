@@ -1,0 +1,135 @@
+/*
+ * Seasonal theme layer. Import once from src/app/globals.css, right after `@import "tailwindcss";`:
+ *   @import "../themes/themes.css";
+ * Then set <html data-theme="christmas|cny|normal">. "normal" (or no attribute) changes nothing.
+ *
+ * Token overrides re-point the Tailwind v4 color variables from globals.css, so every
+ * bg-red / text-gold / bg-night utility follows the season. They are unlayered on purpose:
+ * that beats Tailwind's `@layer theme` defaults without !important.
+ */
+
+html[data-theme="christmas"] {
+  --color-red: #b3141c;
+  --color-red-deep: #7c1016;
+  --color-red-soft: #f8e8e4;
+  --color-gold: #b38a35;
+  --color-night: #12301f; /* evergreen footer */
+  --color-night-text: #c4d3c4;
+  --theme-accent: #1f5a3d;
+  --theme-accent-soft: #e4efe7;
+}
+
+html[data-theme="cny"] {
+  --color-red: #d0121b;
+  --color-red-deep: #a00d13;
+  --color-red-soft: #fde8e1;
+  --color-gold: #c8922a;
+  --color-sand: #f8e3cc;
+  --color-night: #4a0c0b; /* lacquer footer */
+  --color-night-text: #e6c7ad;
+  --theme-accent: #f2bf4f;
+  --theme-accent-soft: #fff3d6;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes lch-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes lch-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes lch-snow-fall {
+  0% {
+    transform: translate3d(0, -6%, 0);
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: var(--o, 0.9);
+  }
+  100% {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes lch-snow-drift {
+  0%,
+  100% {
+    transform: translateX(calc(var(--drift, 12px) * -1)) rotate(0deg);
+  }
+  50% {
+    transform: translateX(var(--drift, 12px)) rotate(180deg);
+  }
+}
+
+@layer components {
+  /* Hanging things (lanterns, baubles): swing from their top edge. Works on HTML and SVG <g>. */
+  .lch-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: lch-sway var(--sway-dur, 5s) ease-in-out var(--sway-delay, 0s) infinite;
+  }
+
+  .lch-twinkle {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: lch-twinkle var(--twinkle-dur, 3s) ease-in-out var(--twinkle-delay, 0s) infinite;
+  }
+
+  /* Snowfall: each .lch-flake is a full-height column that slides down by its own height. */
+  .lch-flake {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    left: var(--x);
+    width: var(--size);
+    animation: lch-snow-fall var(--dur, 10s) linear var(--delay, 0s) infinite;
+    will-change: transform;
+  }
+  .lch-flake > * {
+    position: absolute;
+    top: calc(var(--size) * -1);
+    left: 0;
+    width: var(--size);
+    height: var(--size);
+    animation: lch-snow-drift calc(var(--dur, 10s) * 0.6) ease-in-out var(--delay, 0s) infinite;
+  }
+  .lch-flake-dot {
+    border-radius: 9999px;
+    /* white core with a faint frosty rim, so flakes read on dark and light backgrounds */
+    background: radial-gradient(circle at 38% 36%, #fff 0 42%, #e6eef5 62%, rgb(175 198 218 / 0.35) 100%);
+    box-shadow: 0 0 0 0.5px rgb(150 176 200 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lch-sway,
+  .lch-twinkle,
+  .lch-flake,
+  .lch-flake > * {
+    animation: none !important;
+  }
+  /* Snow holds still, scattered where each flake was given a resting place. */
+  .lch-flake {
+    transform: translate3d(0, var(--rest, 40%), 0);
+    opacity: var(--o, 0.9);
+  }
+}
