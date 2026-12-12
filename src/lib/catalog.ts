@@ -2,6 +2,7 @@
 // language for the site. Pure functions, safe on the server and in the browser.
 
 import type { Lang } from "@/i18n/config";
+import { SUPABASE_URL } from "@/lib/supabase/env";
 import {
   hoursGroups,
   hoursShort,
@@ -67,8 +68,7 @@ const PLACEHOLDER = "/products/placeholder.svg";
 export function mediaUrl(path: string | null | undefined) {
   if (!path) return PLACEHOLDER;
   if (path.startsWith("/") || /^https?:\/\//.test(path)) return path;
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  return `${base}/storage/v1/object/public/media/${path}`;
+  return `${SUPABASE_URL}/storage/v1/object/public/media/${path}`;
 }
 
 /** Prices are whole Syrian pounds: "1,250 ل.س" / "1,250 叙镑". */

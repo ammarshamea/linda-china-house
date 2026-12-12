@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 // Pictures uploaded from the dashboard are served by Supabase Storage.
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
+// Same default as src/lib/supabase/env.ts: the cloud project "linda-china-house".
+const supabaseUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || "https://jogtzylklnobdiwykopq.supabase.co");
 const isLocalSupabase = !!supabaseUrl && ["127.0.0.1", "localhost"].includes(supabaseUrl.hostname);
 
 const nextConfig: NextConfig = {

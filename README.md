@@ -80,7 +80,7 @@ node --env-file=.env.production.local scripts/create-admin.mjs you@example.com "
 ### 2. مشروع Vercel
 
 1. على [vercel.com](https://vercel.com) اختر **Add New ← Project** واستورد مستودع GitHub هذا. الإعدادات الافتراضية لـ Next.js تكفي.
-2. في **Environment Variables** أضف متغيرين فقط:
+2. لا حاجة لأي متغيرات: الموقع يتصل بمشروع Supabase الحالي تلقائياً (`src/lib/supabase/env.ts`). لمشروع Supabase آخر، أضف في **Environment Variables** متغيرين فقط:
    - `NEXT_PUBLIC_SUPABASE_URL`: رابط المشروع
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: المفتاح العام
 3. اضغط Deploy. بعدها كل push إلى `main` ينشر تلقائياً.
