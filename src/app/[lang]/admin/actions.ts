@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { isLang } from "@/i18n/config";
+import { defaultLang, isLang } from "@/i18n/config";
 import { adminClientOrNull } from "@/lib/admin/auth";
 import type { ActionResult, CategoryInput, ProductInput, SettingsInput } from "@/lib/admin/types";
 import { STORE_TAG } from "@/lib/db";
@@ -11,6 +11,8 @@ import { sessionClient } from "@/lib/supabase/server";
 import { isThemeId } from "@/themes/registry";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** A plain user name such as "admin" signs in as "admin@linda.local" (see scripts/create-admin.mjs). */
+const USERNAME_DOMAIN = "linda.local";
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const fail = (error: string, field?: string): ActionResult => ({ ok: false, error, field });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -27,8 +29,9 @@ function refresh() {
 // ---------------------------------------------------------------- session
 
 export async function login(lang: string, email: string, password: string): Promise<ActionResult> {
-  const l = isLang(lang) ? lang : "zh";
-  const address = text(email, 254).toLowerCase();
+  const l = isLang(lang) ? lang : defaultLang;
+  const typed = text(email, 254).toLowerCase();
+  const address = typed.includes("@") ? typed : `${typed}@${USERNAME_DOMAIN}`;
   if (!EMAIL.test(address) || !password) return fail("invalidLogin");
   const supabase = await sessionClient();
   const { error } = await supabase.auth.signInWithPassword({ email: address, password });
@@ -48,7 +51,7 @@ export async function login(lang: string, email: string, password: string): Prom
 export async function logout(lang: string) {
   const supabase = await sessionClient();
   await supabase.auth.signOut();
-  redirect(`/${isLang(lang) ? lang : "zh"}/admin/login`);
+  redirect(`/${isLang(lang) ? lang : defaultLang}/admin/login`);
 }
 
 export async function changePassword(current: string, next: string): Promise<ActionResult> {

@@ -14,12 +14,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // "/admin" → the dashboard in the visitor's language (Chinese by default for the shop owner).
+  // "/admin" → the dashboard in the visitor's language (Arabic by default).
   const adminMatch = pathname.match(/^\/(ar|zh)\/admin(\/.*)?$/);
   if (!adminMatch) {
     const saved = request.cookies.get(LANG_STORAGE_KEY)?.value;
     const url = request.nextUrl.clone();
-    url.pathname = `/${saved && isLang(saved) ? saved : "zh"}/admin`;
+    url.pathname = `/${saved && isLang(saved) ? saved : defaultLang}/admin`;
     return NextResponse.redirect(url);
   }
   const lang = adminMatch[1];

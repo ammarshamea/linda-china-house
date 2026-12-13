@@ -5,7 +5,19 @@ const ar = {
   meta: {
     title: "سناك ومنتجات صينية أصلية",
   },
-  announcement: "أهلاً بكم في Linda China House · سناك ومنتجات صينية أصلية",
+  // The scrolling announcement bar above the header. Every line states store facts only;
+  // hours, Instagram and the category names come from the store settings and catalog.
+  ticker: {
+    label: "إعلانات المتجر",
+    pause: "إيقاف شريط الإعلانات مؤقتاً",
+    play: "تشغيل شريط الإعلانات",
+    welcome: "أهلاً بكم في",
+    authentic: "سناك ومنتجات صينية أصلية،",
+    authenticMore: "مستوردة بتغليفها الأصلي",
+    hours: "ساعات العمل",
+    shelves: "على رفوفنا",
+    instagram: "تابعونا على إنستغرام",
+  },
   nav: {
     label: "القائمة الرئيسية",
     mobileLabel: "قائمة الجوال",
@@ -16,6 +28,7 @@ const ar = {
     visit: "زورونا",
     contact: "تواصل معنا",
     storeLocation: "موقع المتجر",
+    login: "تسجيل الدخول",
     openMenu: "فتح القائمة",
     closeMenu: "إغلاق القائمة",
     switchLanguage: "تغيير اللغة",
@@ -27,6 +40,8 @@ const ar = {
     instagram: "إنستغرام",
     linksLabel: "روابط التذييل",
     rights: "جميع الحقوق محفوظة.",
+    emojiCredit: "الرموز المتحركة من Google Noto Emoji",
+    license: "برخصة CC BY 4.0",
     welcome: "أهلاً وسهلاً بكم",
   },
   pagination: {
@@ -51,7 +66,17 @@ const zh: Messages = {
   meta: {
     title: "正宗中国零食与特产",
   },
-  announcement: "欢迎光临 Linda China House · 正宗中国零食与特产",
+  ticker: {
+    label: "店铺公告",
+    pause: "暂停滚动公告",
+    play: "继续滚动公告",
+    welcome: "欢迎光临",
+    authentic: "正宗中国零食与特产，",
+    authenticMore: "原装进口，原厂包装",
+    hours: "营业时间",
+    shelves: "店内好物",
+    instagram: "关注我们的 Instagram",
+  },
   nav: {
     label: "主导航",
     mobileLabel: "手机菜单",
@@ -62,6 +87,7 @@ const zh: Messages = {
     visit: "到店指南",
     contact: "联系我们",
     storeLocation: "门店位置",
+    login: "登录",
     openMenu: "打开菜单",
     closeMenu: "关闭菜单",
     switchLanguage: "切换语言",
@@ -73,6 +99,8 @@ const zh: Messages = {
     instagram: "Instagram",
     linksLabel: "页脚链接",
     rights: "版权所有。",
+    emojiCredit: "动画表情来自 Google Noto Emoji",
+    license: "CC BY 4.0 许可",
     welcome: "福 · 欢迎光临",
   },
   pagination: {

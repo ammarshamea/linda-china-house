@@ -17,17 +17,17 @@ export default async function CategoriesPage() {
   const { lang, categories } = await getCatalog();
   const t = productTexts[lang].categoriesPage;
   const [featured, ...rest] = categories;
-  if (!featured) return <PageHero lang={lang} title={t.title} crumb={t.crumb} intro={t.intro(0)} introShort={t.introShort} />;
+  if (!featured) return <PageHero lang={lang} title={t.title} crumb={t.crumb} intro={t.intro(0)} introShort={t.introShort} emoji="chopsticks" />;
 
   return (
     <>
-      <PageHero lang={lang} title={t.title} crumb={t.crumb} intro={t.intro(categories.length)} introShort={t.introShort} />
+      <PageHero lang={lang} title={t.title} crumb={t.crumb} intro={t.intro(categories.length)} introShort={t.introShort} emoji="chopsticks" />
 
       <section aria-label={t.featured} className="mx-auto max-w-[1280px] px-5 pb-2 pt-5 md:px-12 md:pb-6 md:pt-14">
         <FeaturedCategoryCard lang={lang} category={featured} />
       </section>
 
-      <section aria-labelledby="all-categories" className="mx-auto max-w-[1280px] px-5 pb-10 pt-3 md:px-12 md:pb-[104px] md:pt-6">
+      <section data-reveal="stagger" aria-labelledby="all-categories" className="mx-auto max-w-[1280px] px-5 pb-10 pt-3 md:px-12 md:pb-[104px] md:pt-6">
         <h2 id="all-categories" className="sr-only">
           {t.restLabel}
         </h2>

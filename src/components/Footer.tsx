@@ -48,7 +48,19 @@ export default async function Footer() {
         <span>
           © 2026 {site.name}. {t.footer.rights}
         </span>
-        <span>{t.footer.welcome}</span>
+        <span className="flex flex-wrap gap-x-3 gap-y-1">
+          <span>{t.footer.welcome}</span>
+          {/* Attribution required by the CC BY 4.0 license of the animated emoji */}
+          <span>
+            <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-white hover:underline">
+              {t.footer.emojiCredit}
+            </a>
+            {" · "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-white hover:underline">
+              {t.footer.license}
+            </a>
+          </span>
+        </span>
       </div>
     </footer>
   );

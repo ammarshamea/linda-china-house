@@ -5,3 +5,4 @@ export type { IconProps } from "./svg";
 export * as ChristmasIcons from "./christmas/icons";
 export * as CnyIcons from "./cny/icons";
 export { cnyConfig, type ZodiacAnimal } from "./cny/config";
+export { christmasCopy } from "./christmas/copy";

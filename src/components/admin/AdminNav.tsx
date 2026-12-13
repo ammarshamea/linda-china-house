@@ -38,6 +38,22 @@ export function AdminLangSwitch({ dark = false }: { dark?: boolean }) {
   );
 }
 
+/** Opens the public site in a new tab, to check changes as visitors see them. */
+export function PreviewSiteButton() {
+  const lang = useLang();
+  return (
+    <a
+      href={`/${lang}`}
+      target="_blank"
+      rel="noopener"
+      className="inline-flex min-h-10 items-center gap-2 rounded-full border-[1.5px] border-line-strong bg-white px-4 text-sm font-semibold text-ink shadow-sm transition-colors hover:border-red hover:text-red"
+    >
+      <Icon d={icons.eye} size={17} />
+      {admin[lang].nav.preview}
+    </a>
+  );
+}
+
 function Brand({ compact = false }: { compact?: boolean }) {
   const lang = useLang();
   return (

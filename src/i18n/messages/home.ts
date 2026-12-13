@@ -33,6 +33,13 @@ const ar = {
     title: "تسوّق حسب الذوق",
     all: "كل المنتجات",
   },
+  bestSellers: {
+    eyebrow: { text: "الأكثر مبيعاً" },
+    title: "نجوم المتجر",
+    text: "المنتجات التي يعود إليها زبائننا مرة بعد مرة.",
+    rank: (n: number) => `المرتبة ${n}`,
+    view: "عرض المنتج",
+  },
   featured: {
     eyebrow: { text: "مختارات" },
     title: "الأكثر حباً",
@@ -101,6 +108,13 @@ const zh: Messages = {
     eyebrow: { text: "分类" },
     title: "按口味选购",
     all: "全部商品",
+  },
+  bestSellers: {
+    eyebrow: { text: "热销榜" },
+    title: "店里的人气王",
+    text: "顾客一买再买的心头好。",
+    rank: (n: number) => `第 ${n} 名`,
+    view: "查看商品",
   },
   featured: {
     eyebrow: { text: "精选" },

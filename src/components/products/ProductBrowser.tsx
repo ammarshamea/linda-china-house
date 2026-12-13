@@ -1,7 +1,11 @@
 "use client";
 
-import { useId, useRef, useSyncExternalStore } from "react";
+import { useId, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
+import AnimatedEmoji from "@/components/motion/AnimatedEmoji";
+import { categoryEmoji } from "@/components/motion/emoji";
+import { Flip, gsap, MQ } from "@/components/motion/gsap";
+import { DUR, EASE } from "@/components/motion/tokens";
 import ProductCard from "@/components/ProductCard";
 import Pagination, { paginate } from "@/components/Pagination";
 import { useCatalog, useTheme } from "@/i18n/client";
@@ -50,7 +54,38 @@ export default function ProductBrowser() {
   const requestedPage = Number.parseInt(params.get("page") ?? "1", 10) || 1;
   const perPage = useIsWide() ? PER_PAGE_WIDE : PER_PAGE_NARROW;
   const gridRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const flipState = useRef<Flip.FlipState | null>(null);
   const sortId = useId();
+
+  // Filtering, sorting and paging: cards that stay glide to their new place, new ones settle in.
+  // The positions are recorded just before the URL changes, then animated from after React re-renders.
+  const recordPositions = () => {
+    const list = listRef.current;
+    if (list && window.matchMedia(MQ.motion).matches) flipState.current = Flip.getState(list.querySelectorAll("[data-flip-id]"));
+  };
+  useLayoutEffect(() => {
+    const state = flipState.current;
+    const list = listRef.current;
+    if (!state || !list) return;
+    const frame = requestAnimationFrame(() => (flipState.current = null));
+    const flip = Flip.from(state, {
+      targets: list.querySelectorAll("[data-flip-id]"),
+      duration: DUR.editorial,
+      ease: EASE.inOut,
+      stagger: 0.015,
+      onEnter: (els) =>
+        gsap.fromTo(
+          els,
+          { opacity: 0, y: 18, scale: 0.94 },
+          { opacity: 1, y: 0, scale: 1, duration: DUR.component, ease: EASE.out, stagger: 0.035, clearProps: "opacity,transform" },
+        ),
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      flip.progress(1).kill();
+    };
+  }, [category, sort, requestedPage]);
 
   const filtered = category ? productsIn(category) : products;
   const sorted =
@@ -66,6 +101,7 @@ export default function ProductBrowser() {
   ];
 
   const goToPage = (n: number) => {
+    recordPositions();
     pushUrl({ page: n });
     gridRef.current?.scrollIntoView({ block: "start" });
   };
@@ -81,16 +117,21 @@ export default function ProductBrowser() {
           >
             {chips.map((c) => {
               const on = c.slug === category;
+              const emoji = categoryEmoji(c.slug);
               return (
                 <button
                   key={c.slug ?? "all"}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => pushUrl({ category: c.slug, page: 1 })}
-                  className={`inline-flex min-h-11 flex-none items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] px-4 text-sm font-semibold transition-colors md:px-[18px] md:text-[15px] ${
+                  onClick={() => {
+                    recordPositions();
+                    pushUrl({ category: c.slug, page: 1 });
+                  }}
+                  className={`lch-press inline-flex min-h-11 flex-none items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] px-4 text-sm font-semibold transition-colors md:px-[18px] md:text-[15px] ${
                     on ? "border-red bg-red text-white" : "border-line-strong bg-white text-ink hover:border-red hover:text-red"
                   }`}
                 >
+                  {emoji && <AnimatedEmoji name={emoji} play="hover" size={20} />}
                   {c.label}
                   <span className="text-xs font-medium opacity-80">{c.count}</span>
                 </button>
@@ -117,7 +158,10 @@ export default function ProductBrowser() {
               <select
                 id={sortId}
                 value={sort}
-                onChange={(e) => pushUrl({ sort: parseSort(e.target.value), page: 1 })}
+                onChange={(e) => {
+                  recordPositions();
+                  pushUrl({ sort: parseSort(e.target.value), page: 1 });
+                }}
                 className="min-h-11 rounded-[10px] border-[1.5px] border-line-strong bg-white px-2.5 text-sm text-ink md:rounded-xl md:px-3.5 md:text-[15px]"
               >
                 {SORTS.map((s) => (
@@ -139,9 +183,9 @@ export default function ProductBrowser() {
         <h2 id="products-grid-title" className="sr-only">
           {category ? categoryBySlug(category)?.name : t.allProducts}
         </h2>
-        <ul className={PRODUCT_GRID}>
+        <ul ref={listRef} className={PRODUCT_GRID}>
           {shown.map((p) => (
-            <li key={p.id}>
+            <li key={p.id} data-flip-id={p.id}>
               <ProductCard product={p} lang={lang} theme={theme} sizes={PRODUCT_CARD_SIZES} />
             </li>
           ))}

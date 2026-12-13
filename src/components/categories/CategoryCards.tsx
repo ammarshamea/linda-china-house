@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import AnimatedEmoji from "@/components/motion/AnimatedEmoji";
+import { categoryEmoji } from "@/components/motion/emoji";
 import { localePath, type Lang } from "@/i18n/config";
 import { productTexts } from "@/i18n/messages/products";
 import { countLabel, type Category } from "@/lib/catalog";
@@ -32,6 +34,7 @@ function Thumbs({ srcs, className, gap = "gap-2" }: { srcs: string[]; className:
 export function FeaturedCategoryCard({ lang, category }: CardProps) {
   const t = productTexts[lang].categoriesPage;
   const count = countOf(lang, category);
+  const emoji = categoryEmoji(category.slug);
   return (
     <Link
       href={href(lang, category)}
@@ -53,13 +56,17 @@ export function FeaturedCategoryCard({ lang, category }: CardProps) {
       <span className="flex min-w-0 flex-col gap-3 md:flex-[1_1_420px] md:gap-3.5">
         <span className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-red px-3 py-[5px] text-[13px] font-semibold text-white">{t.featured}</span>
+          {emoji && <AnimatedEmoji name={emoji} play="once" delay={0.6} className="size-9 md:size-11" />}
         </span>
         <h2 className="font-display text-[30px] font-bold leading-[1.3] group-hover:text-red md:text-[44px]">{category.name}</h2>
         <span className="max-w-[560px] text-[15px] leading-[1.8] text-body md:text-lg">{category.desc}</span>
         <Thumbs srcs={category.thumbs} gap="gap-2 md:gap-3" className="h-[70px] w-14 rounded-xl md:h-[105px] md:w-[84px] md:rounded-2xl" />
         <span className="mt-1.5 flex flex-wrap items-center gap-4 md:mt-2">
-          <span className="inline-flex min-h-12 items-center gap-2 rounded-full bg-red px-6 font-semibold text-white group-hover:bg-red-deep">
-            {t.browse} <Chevron size={18} />
+          <span className="inline-flex min-h-12 items-center gap-2 rounded-full bg-red px-6 font-semibold text-white transition-colors group-hover:bg-red-deep">
+            {t.browse}
+            <span className="lch-nudge inline-flex">
+              <Chevron size={18} />
+            </span>
           </span>
           <span className="text-sm text-muted md:text-[15px]">{count}</span>
         </span>
@@ -71,10 +78,12 @@ export function FeaturedCategoryCard({ lang, category }: CardProps) {
 /** Regular category card: compact row on phones, wide card with description from md up. */
 export function CategoryCard({ lang, category }: CardProps) {
   const count = countOf(lang, category);
+  const emoji = categoryEmoji(category.slug);
   return (
     <Link
+      data-r="item"
       href={href(lang, category)}
-      className="group grid w-full grid-cols-[84px_minmax(0,1fr)_40px] items-center gap-3.5 rounded-[22px] border border-line bg-white p-4 text-ink transition-colors hover:border-line-strong md:grid-cols-[180px_minmax(0,1fr)] md:gap-x-7 md:gap-y-3 md:rounded-[28px] md:p-7"
+      className="lch-lift group grid w-full grid-cols-[84px_minmax(0,1fr)_40px] items-center gap-3.5 rounded-[22px] border border-line bg-white p-4 text-ink transition-colors hover:border-line-strong md:grid-cols-[180px_minmax(0,1fr)] md:gap-x-7 md:gap-y-3 md:rounded-[28px] md:p-7"
     >
       <span className="relative size-[84px] overflow-hidden rounded-full border-4 border-porcelain bg-tile shadow-[0_0_0_1.5px_var(--color-line-strong)] md:row-span-2 md:size-[180px] md:border-[6px]">
         <Image
@@ -82,11 +91,14 @@ export function CategoryCard({ lang, category }: CardProps) {
           alt=""
           fill
           sizes="(min-width: 768px) 180px, 84px"
-          className="object-cover object-[50%_60%] transition-transform duration-300 group-hover:scale-[1.04]"
+          className="object-cover object-[50%_60%] transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.1]"
         />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5 md:gap-2 md:self-end">
-        <h3 className="font-display text-[21px] font-bold leading-[1.3] group-hover:text-red md:text-[28px]">{category.name}</h3>
+        <h3 className="flex items-center gap-2 font-display text-[21px] font-bold leading-[1.3] transition-colors group-hover:text-red md:text-[28px]">
+          {category.name}
+          {emoji && <AnimatedEmoji name={emoji} play="hover" className="size-6 md:size-8" />}
+        </h3>
         <span className="text-[13px] text-muted md:hidden">{count}</span>
         <span className="hidden text-[15px] leading-[1.7] text-body md:block">{category.desc}</span>
       </span>

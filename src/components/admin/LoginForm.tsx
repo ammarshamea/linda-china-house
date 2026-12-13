@@ -8,7 +8,7 @@ import { errorText } from "./errors";
 import { Icon, icons } from "./Decor";
 import { btn, inputClass } from "./ui";
 
-/** Supabase email and password sign in. */
+/** Sign in with a user name (or email) and password. */
 export default function LoginForm({ lang }: { lang: Lang }) {
   const t = admin[lang];
   const [email, setEmail] = useState("");
@@ -39,9 +39,10 @@ export default function LoginForm({ lang }: { lang: Lang }) {
         <span className="text-sm font-semibold text-ink">{t.login.email}</span>
         <input
           id="login-email"
-          type="email"
+          type="text"
           autoComplete="username"
-          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
           autoFocus
           dir="ltr"
           required
