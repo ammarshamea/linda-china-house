@@ -8,16 +8,17 @@ import { common } from "@/i18n/messages/common";
 import { afterIntro, introShowing } from "./motion/intro";
 
 /**
- * Invites visitors to install the store as an app, once the moment is right:
- * - never inside the installed app, never during the intro, at most once per visit;
- * - first visit: after 35 s on the site; returning visitors: after 8 s;
- * - "not now" waits 7 days, then 14, then 28 before asking again; installing ends it.
+ * Lets visitors install the store as an app.
+ * - A small floating app icon waits in the corner whenever the browser can install (never inside
+ *   the installed app, never during the intro). Tapping it opens the invitation at any time.
+ * - The invitation also opens by itself once: after 35 s on a first visit, 8 s for returning
+ *   visitors. Its X shrinks it back into the floating icon, and it never opens by itself again.
  * Chrome, Edge and Android get the real install dialog. iPhone and iPad have none, so they get
  * the two Safari steps instead. Other browsers are left alone.
  */
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
-type Saved = { dismissedAt?: number; times?: number; installed?: boolean };
+type Saved = { closed?: boolean; installed?: boolean };
 declare global {
   interface Window {
     __lchInstall?: InstallEvent;
@@ -26,7 +27,6 @@ declare global {
 
 const KEY = "lch-install";
 const VISITS = "lch-visits";
-const DAY = 86_400_000;
 
 const read = (): Saved => {
   try {
@@ -64,14 +64,6 @@ function countVisit() {
   }
 }
 
-function canAsk() {
-  const s = read();
-  if (s.installed) return false;
-  if (!s.dismissedAt) return true;
-  const wait = 7 * DAY * 2 ** Math.min(2, Math.max(0, (s.times ?? 1) - 1));
-  return Date.now() - s.dismissedAt > wait;
-}
-
 const ShareIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
@@ -89,49 +81,46 @@ export default function InstallPrompt() {
   const t = common[lang].install;
   const titleId = useId();
   const [mode, setMode] = useState<"chrome" | "ios" | null>(null);
-  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"hidden" | "fab" | "sheet">("hidden");
   const [leaving, setLeaving] = useState(false);
   const [done, setDone] = useState(false);
   const event = useRef<InstallEvent | null>(null);
 
   useEffect(() => {
-    if (standalone()) return;
+    if (standalone() || read().installed) return;
     const visits = countVisit();
     let timer = 0;
+    let offered = false;
     let cancelIntro = () => {};
-    const schedule = (m: "chrome" | "ios") => {
-      if (timer || !canAsk()) return;
-      try {
-        if (sessionStorage.getItem(`${KEY}-shown`)) return;
-      } catch {}
-      const start = () => {
+    const offer = (m: "chrome" | "ios") => {
+      if (offered) return;
+      offered = true;
+      const show = () => {
+        setMode(m);
+        setView("fab");
+        if (read().closed) return;
         timer = window.setTimeout(() => {
-          if (document.visibilityState !== "visible" || !canAsk()) return;
-          try {
-            sessionStorage.setItem(`${KEY}-shown`, "1");
-          } catch {}
-          setMode(m);
-          setOpen(true);
+          if (document.visibilityState === "visible" && !read().closed) setView((v) => (v === "fab" ? "sheet" : v));
         }, visits > 1 ? 8_000 : 35_000);
       };
-      if (introShowing()) cancelIntro = afterIntro(start);
-      else start();
+      if (introShowing()) cancelIntro = afterIntro(show);
+      else show();
     };
 
     const onPrompt = (e: Event) => {
       e.preventDefault();
       event.current = e as InstallEvent;
-      schedule("chrome");
+      offer("chrome");
     };
     const onInstalled = () => {
       write({ ...read(), installed: true });
-      setOpen(false);
+      setView("hidden");
     };
     if (window.__lchInstall) {
       event.current = window.__lchInstall;
-      schedule("chrome");
+      offer("chrome");
     } else if (isIos()) {
-      schedule("ios");
+      offer("ios");
     }
     addEventListener("beforeinstallprompt", onPrompt);
     addEventListener("appinstalled", onInstalled);
@@ -143,48 +132,65 @@ export default function InstallPrompt() {
     };
   }, []);
 
-  function close(remember: boolean) {
-    if (remember) {
-      const s = read();
-      write({ ...s, dismissedAt: Date.now(), times: (s.times ?? 0) + 1 });
-    }
+  /** Shrinks the invitation into the corner, where the floating icon takes over (or nothing, once installed). */
+  function close(next: "fab" | "hidden") {
+    if (next === "fab") write({ ...read(), closed: true });
     setLeaving(true);
     window.setTimeout(() => {
-      setOpen(false);
+      setView(next);
       setLeaving(false);
-    }, 260);
+    }, 400);
   }
 
-  const onEscape = useEffectEvent(() => close(true));
+  const onEscape = useEffectEvent(() => close("fab"));
   useEffect(() => {
-    if (!open) return;
+    if (view !== "sheet") return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onEscape();
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [view]);
 
   async function install() {
     const e = event.current;
-    if (!e) return close(true);
+    if (!e) return close("fab");
     await e.prompt();
     const { outcome } = await e.userChoice;
-    event.current = null;
-    window.__lchInstall = undefined;
     if (outcome === "accepted") {
+      event.current = null;
+      window.__lchInstall = undefined;
       write({ ...read(), installed: true });
       setDone(true);
-      window.setTimeout(() => close(false), 2400);
+      window.setTimeout(() => close("hidden"), 2400);
     } else {
-      close(true);
+      // The browser hands out a fresh offer after a refusal; until then the icon waits.
+      close("fab");
     }
   }
 
-  if (!open || !mode) return null;
+  if (!mode || view === "hidden") return null;
+
+  if (view === "fab") {
+    return (
+      <button type="button" onClick={() => setView("sheet")} aria-label={t.fab} className="lch-install-fab">
+        <span className="lch-install-fab-icon">
+          <Image src={`${basePath}/icons/icon-192.png`} alt="" width={96} height={96} unoptimized />
+        </span>
+        <span aria-hidden="true" className="lch-install-fab-badge">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 4v12M6.5 11l5.5 5.5 5.5-5.5M5 20h14" />
+          </svg>
+        </span>
+        <span aria-hidden="true" className="lch-install-fab-label">
+          {t.fab}
+        </span>
+      </button>
+    );
+  }
 
   return (
     <div role="dialog" aria-labelledby={titleId} className="lch-install" data-leaving={leaving || undefined}>
       <div className="lch-install-card">
-        <button type="button" onClick={() => close(true)} aria-label={t.close} className="lch-install-x">
+        <button type="button" onClick={() => close("fab")} aria-label={t.close} className="lch-install-x">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
@@ -232,28 +238,22 @@ export default function InstallPrompt() {
           )}
         </div>
 
-        {!done && (
-          <div className="flex flex-wrap items-center gap-2.5 px-5 pb-5 pt-4">
-            {mode === "chrome" ? (
-              <>
-                <button
-                  type="button"
-                  onClick={install}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-red px-6 text-[15px] font-semibold text-white shadow-[0_12px_24px_-12px_rgba(200,7,10,0.8)] transition-colors hover:bg-red-deep"
-                >
-                  {t.install}
-                </button>
-                <button type="button" onClick={() => close(true)} className="inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[15px] font-semibold text-body hover:bg-black/5">
-                  {t.later}
-                </button>
-              </>
-            ) : (
-              <button type="button" onClick={() => close(true)} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
-                {t.gotIt}
-              </button>
-            )}
-          </div>
-        )}
+        <div className="px-5 pb-5 pt-4">
+          {!done && mode === "chrome" && (
+            <button
+              type="button"
+              onClick={install}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-red px-6 text-[15px] font-semibold text-white shadow-[0_12px_24px_-12px_rgba(200,7,10,0.8)] transition-colors hover:bg-red-deep"
+            >
+              {t.install}
+            </button>
+          )}
+          {!done && mode === "ios" && (
+            <button type="button" onClick={() => close("fab")} className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
+              {t.gotIt}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

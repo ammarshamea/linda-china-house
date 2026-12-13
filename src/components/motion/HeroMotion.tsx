@@ -8,15 +8,17 @@ import { DUR, EASE, STAGGER } from "./tokens";
 
 /*
  * The home hero's entrance and ambient motion. The hero markup marks its parts with data-h:
- *   badge, line (each headline line), lead, cta, stat, count (number that counts up),
- *   photo (round photo window), photo-img, ring (SVG shapes with pathLength=1), orbit, seal, card, petals.
+ *   line (each headline line), lead, cta, ledge (the numbers counter), stat,
+ *   photo-wrap, photo (the moon gate window), photo-img, ring (SVG, pathLength=1), orbit, ripple,
+ *   seal, silk, petals.
  * data-depth="0.6" layers follow the mouse on desktop (bigger number = closer to the viewer);
  * data-magnetic buttons lean toward the pointer.
  *
- * Sequence (seconds, overlapping): the gold window draws as the photo opens from its centre (0.15),
- * the badge and headline are unveiled in reading direction (0.05), the copy rises (0.45), buttons (0.7),
- * the logo seal is pressed on (1.0), the best-seller card slides in (1.05), numbers count up (1.0).
- * Then the page settles into slow ambient movement.
+ * Sequence (seconds, overlapping): the silk rises (0), the headline is unveiled in reading
+ * direction (0.1), the gate opens from its centre while its gold ring draws (0.15), ripples spread
+ * (0.5), the copy rises (0.45), buttons (0.7), the counter slides up and its digits roll (0.9),
+ * the logo seal is pressed on (1.0), petals drift in (0.6).
+ * The digits roll in CSS: this component sets data-armed (digits at zero) and then data-in.
  */
 export default function HeroMotion({ children, className }: { children: React.ReactNode; className?: string }) {
   const root = useRef<HTMLElement>(null);
@@ -35,10 +37,9 @@ export default function HeroMotion({ children, className }: { children: React.Re
       const entrance = !(isFirstPage() && !introShowing());
 
       if (entrance) {
+        el.dataset.armed = "";
         const tl = gsap.timeline({ paused: true });
-        // The painted backdrop settles from a slight zoom (no fade: it is the largest paint).
-        tl.from($("backdrop"), { scale: 1.07, duration: 2.2, ease: EASE.out, clearProps: "transform" }, 0)
-          .from($("badge"), { opacity: 0, y: 12, duration: DUR.component, clearProps: "opacity,transform" }, 0.05)
+        tl.from($("silk"), { yPercent: 70, duration: 1.6, ease: EASE.out, clearProps: "transform" }, 0)
           .fromTo(
             $("line"),
             { clipPath: rtl ? "inset(-25% -4% -25% 104%)" : "inset(-25% 104% -25% -4%)", y: 16 },
@@ -53,43 +54,22 @@ export default function HeroMotion({ children, className }: { children: React.Re
             0.15,
           )
           .from($("photo-img"), { scale: 1.32, duration: 1.8, clearProps: "transform" }, 0.15)
-          .fromTo($("ring"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.7, ease: EASE.inOut, stagger: 0.2 }, 0.2)
+          .fromTo($("ring"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.7, ease: EASE.inOut }, 0.2)
+          .from($("ripple"), { scale: 0.62, autoAlpha: 0, duration: 1.6, stagger: 0.14, ease: EASE.out, clearProps: "transform,visibility" }, 0.5)
           .from($("orbit"), { opacity: 0, scale: 0.9, duration: 1.4, clearProps: "opacity,transform" }, 0.55)
           .from($("cta"), { opacity: 0, y: 16, duration: DUR.editorial, stagger: STAGGER.loose, clearProps: "opacity,transform" }, 0.7)
+          .from($("ledge"), { opacity: 0, y: 26, duration: DUR.cinematic, ease: EASE.out, clearProps: "opacity,transform" }, 0.9)
+          .call(() => void (el.dataset.in = ""), [], 1.05)
           .from($("seal"), { opacity: 0, scale: 1.7, rotate: -20 * start, duration: 0.75, ease: EASE.stamp, clearProps: "opacity,transform" }, 1.0)
-          .from($("card"), { opacity: 0, x: 36 * start, duration: 0.85, clearProps: "opacity,transform" }, 1.05)
-          .from($("stat"), { opacity: 0, y: 12, duration: DUR.component, stagger: STAGGER.base, clearProps: "opacity,transform" }, 0.95)
-          .from($("petals"), { opacity: 0, duration: 1.6 }, 1.1);
-        $("count").forEach((n) => {
-          const to = Number(n.dataset.value);
-          if (!Number.isFinite(to)) return;
-          const counter = { v: 0 };
-          n.textContent = "0";
-          tl.to(counter, { v: to, duration: 1.3, ease: "power2.out", onUpdate: () => void (n.textContent = String(Math.round(counter.v))) }, 1.0);
-        });
-        tl.eventCallback("onComplete", contextSafe(() => float()));
+          .from($("petals"), { opacity: 0, duration: 1.8 }, 0.6);
 
         const begin = contextSafe(() => {
           ScrollTrigger.create({ trigger: el, start: "top 85%", once: true, onEnter: () => tl.play() });
         });
         cleanups.push(introShowing() ? afterIntro(begin) : (begin(), () => {}));
-      } else {
-        float();
       }
 
-      // Ambient: the best-seller card hovers gently, like paper lifted by air.
-      function float() {
-        gsap.to($("card"), { y: -7, duration: 3.2, ease: EASE.ambient, yoyo: true, repeat: -1 });
-      }
-
-      // Scrolling away: the backdrop drifts down slower than the page (its top edge stays off screen).
-      gsap.to($("backdrop"), {
-        yPercent: mobile ? 6 : 10,
-        ease: EASE.scrub,
-        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
-      });
-
-      // Scrolling away: the photo window sinks slightly slower than the page, the gold orbit turns.
+      // Scrolling away: the gate sinks slower than the page, the gold orbit turns, the silk lifts.
       gsap.to($("photo-wrap"), {
         y: mobile ? 24 : 70,
         ease: EASE.scrub,
@@ -143,7 +123,11 @@ export default function HeroMotion({ children, className }: { children: React.Re
         });
       }
 
-      return () => cleanups.forEach((c) => c());
+      return () => {
+        cleanups.forEach((c) => c());
+        delete el.dataset.armed;
+        delete el.dataset.in;
+      };
     },
     { scope: root },
   );
