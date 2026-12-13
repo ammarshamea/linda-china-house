@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import Breadcrumb from "@/components/about/Breadcrumb";
 import { AccentPair, Fit } from "@/components/about/bilingual";
+import Faq from "@/components/contact/Faq";
+import JsonLd from "@/components/seo/JsonLd";
 import CopyAddressButton from "@/components/visit/CopyAddressButton";
 import OpenStatus from "@/components/visit/OpenStatus";
 import StoreMap from "@/components/visit/StoreMap";
@@ -10,12 +12,16 @@ import { fullAddress, mapsDirectionsUrl } from "@/components/visit/location";
 import { localePath } from "@/i18n/config";
 import { common } from "@/i18n/messages/common";
 import { info } from "@/i18n/messages/info";
+import { seo } from "@/i18n/messages/seo";
 import { getCatalog } from "@/i18n/server";
+import { storeFacts } from "@/lib/seo/facts";
+import { faqNode, pageNode, STORE_ID } from "@/lib/seo/schema";
+import { pageMeta } from "@/lib/seo/site";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { lang, site } = await getCatalog();
-  const t = info[lang].visit.meta;
-  return { title: t.title, description: t.description(site.name, site.address, site.landmark) };
+  const cat = await getCatalog();
+  const t = seo[cat.lang].visit;
+  return pageMeta({ lang: cat.lang, path: "/visit", title: t.title, description: t.description(storeFacts(cat)) });
 }
 
 const shelfSlugs = ["mochi-sweets", "noodles", "drinks-dairy", "decorations"];
@@ -23,13 +29,34 @@ const shelfSlugs = ["mochi-sweets", "noodles", "drinks-dairy", "decorations"];
 const cardIcon = "flex size-[42px] flex-none items-center justify-center rounded-full bg-red-soft text-red md:size-12";
 
 export default async function VisitPage() {
-  const { lang, site, categoryBySlug } = await getCatalog();
+  const cat = await getCatalog();
+  const { lang, site, categoryBySlug } = cat;
   const t = info[lang].visit;
+  const s = seo[lang];
+  const facts = storeFacts(cat);
+  // The answers are written from the store settings, so they change with the dashboard.
+  const faq = s.faq.items(facts);
   const shelf = shelfSlugs.map((slug) => categoryBySlug(slug)).filter((c) => c !== undefined);
   const hours = site.hours;
 
   return (
     <>
+      <JsonLd
+        nodes={[
+          pageNode({
+            lang,
+            path: "/visit",
+            name: s.visit.title,
+            description: s.visit.description(facts),
+            mainEntity: STORE_ID,
+            crumbs: [
+              { name: common[lang].nav.home, path: "/" },
+              { name: common[lang].nav.visit, path: "/visit" },
+            ],
+          }),
+          faqNode(faq),
+        ]}
+      />
       {/* Page title */}
       <section className="relative overflow-hidden bg-sand">
         <Image
@@ -160,6 +187,14 @@ export default async function VisitPage() {
                   <a href={site.phoneHref} dir="ltr" className="inline-flex min-h-11 items-center text-[15px] font-bold text-ink hover:text-red md:text-[17px]">
                     {site.phone}
                   </a>
+                  <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
+                    {s.links.intl}
+                    <span dir="ltr">{site.phoneIntl}</span>
+                  </span>
+                  <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-red underline-offset-4 hover:underline">
+                    {s.links.whatsapp}
+                    <span className="sr-only"> {info[lang].newWindow}</span>
+                  </a>
                 </dd>
               </div>
               <div className="flex flex-col gap-0.5 md:gap-1">
@@ -193,7 +228,7 @@ export default async function VisitPage() {
           <ul className="flex gap-3 overflow-x-auto px-5 pb-2 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
             {shelf.map((c) => (
               <li key={c.slug} className="w-[132px] flex-none md:w-auto">
-                <Link href={`${localePath(lang, "/products")}?category=${c.slug}`} className="group flex flex-col gap-2 text-center text-ink md:gap-3.5">
+                <Link href={localePath(lang, `/categories/${c.slug}`)} className="group flex flex-col gap-2 text-center text-ink md:gap-3.5">
                   <span className="relative block h-44 overflow-hidden rounded-[80px_80px_16px_16px] bg-tile md:aspect-[3/4] md:h-auto md:rounded-[200px_200px_20px_20px]">
                     <Image
                       src={c.image}
@@ -211,6 +246,15 @@ export default async function VisitPage() {
             ))}
           </ul>
         </div>
+      </section>
+
+      {/* Questions people ask before they come */}
+      <section aria-labelledby="visit-faq" className="mx-auto max-w-[860px] px-5 pt-10 md:px-12 md:pt-[88px]">
+        <span className="text-[13px] font-semibold text-red md:text-[15px]">{s.faq.eyebrow}</span>
+        <h2 id="visit-faq" className="mb-4 mt-1.5 font-display text-[26px] font-bold md:mb-6 md:text-[34px]">
+          {s.faq.title}
+        </h2>
+        <Faq items={faq} />
       </section>
 
       {/* CTA */}

@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { info } from "@/i18n/messages/info";
 import { getCatalog } from "@/i18n/server";
-import { fullAddress, mapsEmbedUrl, mapsSearchUrl } from "./location";
+import { fullAddress, mapsEmbedUrl } from "./location";
 
 // The real map, centred on the shop's exact spot (lib/store-settings STORE_LOCATION).
-// It loads when it nears the screen; the card in the corner opens the same spot in Google Maps.
+// It loads when it nears the screen; the card in the corner opens the owner's own Google Maps link to the shop.
 export default async function StoreMap({ className = "" }: { className?: string }) {
   const { lang, site } = await getCatalog();
   const t = info[lang];
@@ -32,7 +32,7 @@ export default async function StoreMap({ className = "" }: { className?: string 
             </div>
           </div>
           <a
-            href={mapsSearchUrl(lang)}
+            href={site.mapUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 flex-none items-center gap-2 rounded-full bg-red px-4 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(110,30,20,0.6)] hover:bg-red-deep md:px-5"

@@ -39,7 +39,7 @@ export default async function CategoryStrip() {
           return (
             <li key={c.slug} data-r="item" className="w-[92px] flex-none md:w-[120px] lg:w-auto">
               <Link
-                href={localePath(lang, `/products?category=${c.slug}`)}
+                href={localePath(lang, `/categories/${c.slug}`)}
                 className="group flex flex-col items-center gap-2 text-center text-ink md:gap-3.5"
               >
                 <span className="relative block aspect-square w-full">

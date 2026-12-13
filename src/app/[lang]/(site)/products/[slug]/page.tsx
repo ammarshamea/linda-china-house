@@ -18,7 +18,12 @@ import { localePath } from "@/i18n/config";
 import { common } from "@/i18n/messages/common";
 import { productTexts } from "@/i18n/messages/products";
 import { getCatalog } from "@/i18n/server";
+import JsonLd from "@/components/seo/JsonLd";
+import { seo } from "@/i18n/messages/seo";
 import { getActiveTheme, getStoreData } from "@/lib/db";
+import { storeFacts } from "@/lib/seo/facts";
+import { pageNode, productId, productNode } from "@/lib/seo/schema";
+import { pageMeta } from "@/lib/seo/site";
 
 /** The language comes from the parent [lang] layout; this only adds the slugs. */
 export async function generateStaticParams() {
@@ -28,9 +33,18 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const product = (await getCatalog()).productBySlug(slug);
+  const cat = await getCatalog();
+  const product = cat.productBySlug(slug);
   if (!product) return {};
-  return { title: product.name, description: product.desc };
+  const t = seo[cat.lang].product;
+  return pageMeta({
+    lang: cat.lang,
+    path: `/products/${product.slug}`,
+    title: t.title(product.name, product.categoryName),
+    description: t.description(storeFacts(cat), product.name, product.desc, cat.formatPrice(product.price), product.inStock),
+    image: `/og/product/${product.slug}`,
+    imageAlt: product.name,
+  });
 }
 
 /** The slug is read inside Suspense, so the page can be rebuilt (or shown first time) after a dashboard change. */
@@ -72,11 +86,24 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/products/[slug
   const whatsappHref = whatsappLink(whatsappMessage(cat, product));
   const flavors = product.flavors.map((f) => ({ ...f, href: whatsappLink(whatsappMessage(cat, product, f.name)) }));
   const subtitle = subtitleFor(cat, product);
-  const categoryHref = category && localePath(lang, `/products?category=${category.slug}`);
+  const categoryHref = category && localePath(lang, `/categories/${category.slug}`);
+  const path = `/products/${product.slug}`;
+  const crumbs = [
+    { name: c.nav.home, path: "/" },
+    { name: c.nav.products, path: "/products" },
+    ...(category ? [{ name: category.name, path: `/categories/${category.slug}` }] : []),
+    { name: product.name, path },
+  ];
   const crumbLink = "text-muted hover:text-red";
 
   return (
     <FlavorProvider options={flavors}>
+      <JsonLd
+        nodes={[
+          pageNode({ lang, path, name: product.name, description: product.desc, type: "ItemPage", crumbs, mainEntity: productId(lang, product) }),
+          productNode(cat, product),
+        ]}
+      />
       <div className="mx-auto max-w-[1280px] px-5 pb-8 pt-4 md:px-12 md:pb-24 md:pt-8">
         <nav aria-label={c.breadcrumb} className="mb-4 md:mb-8">
           <ol className="flex flex-wrap gap-1.5 text-[13px] text-muted md:gap-2 md:text-sm">

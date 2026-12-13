@@ -9,9 +9,14 @@ import {
   normalizeSettings,
   toInternational,
   type StoreSettings,
+  formatInternational,
+  PLACEHOLDER_INSTAGRAM,
+  STORE_MAP_URL,
 } from "./store-settings";
 
 export type CategoryRow = {
+  /** When the row last changed (public reads only; the dashboard does not send it back). */
+  updated_at?: string;
   id: number;
   slug: string;
   name_ar: string;
@@ -26,6 +31,7 @@ export type CategoryRow = {
 export type Flavor = { ar: string; zh: string; color: string };
 
 export type ProductRow = {
+  updated_at?: string;
   id: number;
   slug: string;
   category_id: number;
@@ -54,6 +60,8 @@ export type ProductRow = {
 /** Everything the public site needs, as loaded from the database. Serializable. */
 export type StoreData = {
   settings: StoreSettings;
+  /** When the store settings were last saved. */
+  settingsUpdatedAt?: string | null;
   categories: CategoryRow[];
   products: ProductRow[];
 };
@@ -107,9 +115,17 @@ export function resolveSite(settings: StoreSettings, lang: Lang) {
     hoursNote: s.hoursNote[lang],
     parking: PARKING[lang],
     phone: s.phone,
+    /** "+963952395600": the form used in links and structured data. */
+    phoneE164: `+${toInternational(s.phone)}`,
+    /** "+963 952 395 600": the same number written for reading. */
+    phoneIntl: formatInternational(s.phone),
     phoneHref: `tel:+${toInternational(s.phone)}`,
     whatsapp: s.whatsapp,
     whatsappNumber,
+    whatsappUrl: `https://wa.me/${whatsappNumber}`,
+    mapUrl: STORE_MAP_URL,
+    /** Official profiles elsewhere on the web, for "same as" links. */
+    profiles: s.instagram && s.instagram !== PLACEHOLDER_INSTAGRAM ? [`https://www.instagram.com/${s.instagram}`] : [],
     instagram: `@${s.instagram}`,
     instagramUrl: `https://instagram.com/${s.instagram}`,
     founded: FOUNDED,

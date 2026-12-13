@@ -7,20 +7,42 @@ import ContactForm from "@/components/contact/ContactForm";
 import Faq from "@/components/contact/Faq";
 import { common } from "@/i18n/messages/common";
 import { info } from "@/i18n/messages/info";
-import { getCatalog, getLang } from "@/i18n/server";
+import JsonLd from "@/components/seo/JsonLd";
+import { seo } from "@/i18n/messages/seo";
+import { getCatalog } from "@/i18n/server";
+import { storeFacts } from "@/lib/seo/facts";
+import { pageNode, STORE_ID } from "@/lib/seo/schema";
+import { pageMeta } from "@/lib/seo/site";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { lang, site } = await getCatalog();
-  const t = info[lang].contact.meta;
-  return { title: t.title, description: t.description(site.name) };
+  const cat = await getCatalog();
+  const t = seo[cat.lang].contact;
+  return pageMeta({ lang: cat.lang, path: "/contact", title: t.title, description: t.description(storeFacts(cat)) });
 }
 
 export default async function ContactPage() {
-  const lang = await getLang();
+  const cat = await getCatalog();
+  const { lang } = cat;
   const t = info[lang].contact;
 
   return (
     <>
+      <JsonLd
+        nodes={[
+          pageNode({
+            lang,
+            path: "/contact",
+            name: seo[lang].contact.title,
+            description: seo[lang].contact.description(storeFacts(cat)),
+            type: "ContactPage",
+            mainEntity: STORE_ID,
+            crumbs: [
+              { name: common[lang].nav.home, path: "/" },
+              { name: common[lang].nav.contact, path: "/contact" },
+            ],
+          }),
+        ]}
+      />
       {/* Page title */}
       <section className="relative overflow-hidden bg-sand">
         <Image

@@ -2,9 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans_SC, Noto_Serif_SC, Tajawal } from "next/font/google";
 import { LangProvider } from "@/i18n/client";
 import { basePath, dir, htmlLang, locales } from "@/i18n/config";
-import { common } from "@/i18n/messages/common";
 import { getCatalog, getLang } from "@/i18n/server";
 import { getActiveTheme, getStoreData } from "@/lib/db";
+import { INDEXABLE, SITE_URL } from "@/lib/seo/site";
+import { seo } from "@/i18n/messages/seo";
 import "../globals.css";
 
 const tajawal = Tajawal({ variable: "--font-tajawal", subsets: ["arabic", "latin"], weight: ["400", "500", "700"] });
@@ -18,12 +19,23 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang, site } = await getCatalog();
+  const t = seo[lang].home;
+  // Shared defaults. Every public page adds its own title, description, canonical link, hreflang
+  // and link preview through pageMeta (lib/seo/site); the dashboard gets none and stays noindex.
+  const google = process.env.GOOGLE_SITE_VERIFICATION;
+  const bing = process.env.BING_SITE_VERIFICATION;
   return {
-    title: { default: `${site.name} · ${common[lang].meta.title}`, template: `%s · ${site.name}` },
+    metadataBase: new URL(SITE_URL),
+    title: { default: t.title, template: `%s · ${site.name}` },
     description: site.tagline,
+    applicationName: site.name,
+    category: "shopping",
+    // Preview deployments stay out of search results; only the production address is indexed.
+    ...(INDEXABLE ? {} : { robots: { index: false, follow: false } }),
+    // Ownership codes from Google Search Console and Bing Webmaster Tools, set as environment variables.
+    ...(google || bing ? { verification: { ...(google ? { google } : {}), ...(bing ? { other: { "msvalidate.01": bing } } : {}) } } : {}),
     icons: { icon: `${basePath}/brand/logo.svg`, apple: `${basePath}/icons/apple-touch-icon.png` },
     appleWebApp: { capable: true, title: "Linda China", statusBarStyle: "default" },
-    alternates: { languages: { ar: `${basePath}/ar`, "zh-CN": `${basePath}/zh` } },
   };
 }
 

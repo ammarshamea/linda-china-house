@@ -4,6 +4,9 @@ import AnimatedEmoji from "@/components/motion/AnimatedEmoji";
 import type { EmojiName } from "@/components/motion/emoji";
 import { localePath } from "@/i18n/config";
 import { home } from "@/i18n/messages/home";
+import { info } from "@/i18n/messages/info";
+import { seo } from "@/i18n/messages/seo";
+import { storeFacts } from "@/lib/seo/facts";
 import { getCatalog } from "@/i18n/server";
 import { Eyebrow } from "./Accent";
 import SectionHeading from "./SectionHeading";
@@ -22,11 +25,12 @@ const card =
  * a gold route draws from "how to reach us" to a pulsing pin.
  */
 export default async function VisitSection() {
-  const { lang, site, whatsappLink } = await getCatalog();
+  const cat = await getCatalog();
+  const { lang, site, whatsappLink } = cat;
   const t = home[lang].visit;
 
   const contacts: Contact[] = [
-    { label: t.address, value: site.address, emoji: "house", href: localePath(lang, "/visit") },
+    { label: t.address, value: `${site.address}${info[lang].sep}${site.area}`, emoji: "house", href: localePath(lang, "/visit") },
     { label: t.hours, value: site.hoursShort, emoji: "alarmClock" },
     { label: t.phone, value: site.whatsapp, emoji: "speechBubble", href: whatsappLink(), external: true, ltr: true },
     { label: t.instagram, value: site.instagram, emoji: "cameraFlash", href: site.instagramUrl, external: true, ltr: true },
@@ -38,6 +42,10 @@ export default async function VisitSection() {
         <SectionHeading eyebrow={<Eyebrow {...t.eyebrow} />} id="home-visit">
           {t.title}
         </SectionHeading>
+        {/* What the store is and where, in one plain sentence (for visitors and for search engines alike). */}
+        <p data-reveal="up" className="mt-3 max-w-[720px] text-[15px] leading-[1.85] text-body md:mt-4 md:text-[17px]">
+          {seo[lang].home.about(storeFacts(cat))}
+        </p>
       </div>
 
       <div className="flex flex-col gap-3 md:gap-6 lg:flex-row">

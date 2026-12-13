@@ -15,7 +15,7 @@ const Chevron = ({ size }: { size: number }) => (
 
 type CardProps = { lang: Lang; category: Category };
 
-const href = (lang: Lang, c: Category) => localePath(lang, `/products?category=${c.slug}`);
+const href = (lang: Lang, c: Category) => localePath(lang, `/categories/${c.slug}`);
 const countOf = (lang: Lang, c: Category) => countLabel(c.count, lang);
 
 function Thumbs({ srcs, className, gap = "gap-2" }: { srcs: string[]; className: string; gap?: string }) {

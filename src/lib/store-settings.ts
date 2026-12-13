@@ -19,8 +19,8 @@ export type ThemeSettings = {
 };
 
 export type StoreSettings = {
-  phone: string; // as written locally, e.g. "011 234 5678"
-  whatsapp: string; // as written locally, e.g. "0912 345 678"
+  phone: string; // as written locally, e.g. "0952 395 600"
+  whatsapp: string; // as written locally, e.g. "0952 395 600"
   instagram: string; // handle without @
   address: L;
   area: L;
@@ -35,13 +35,17 @@ export type StoreSettings = {
 export const STORE_TIME_ZONE = "Asia/Damascus";
 /** The shop's exact spot (Bab Touma Square, Damascus), from the owner's Google Maps pin. Map links and the embedded map use it. */
 export const STORE_LOCATION = { lat: 33.5145836, lng: 36.3156255 };
+/** The owner's own Google Maps link to the shop (a dropped pin at STORE_LOCATION, not a business listing). */
+export const STORE_MAP_URL = "https://maps.app.goo.gl/7NtFVTZ2vcdPFBAX7?g_st=ac";
 export const COUNTRY_CODE = "963";
+/** The Instagram handle the site first shipped with. Until the owner sets the real one it is not published as an official profile. */
+export const PLACEHOLDER_INSTAGRAM = "linda.chinahouse";
 
 const day = (open: string, close: string): DayHours => ({ closed: false, open, close });
 
 export const defaultSettings: StoreSettings = {
-  phone: "011 234 5678",
-  whatsapp: "0912 345 678",
+  phone: "0952 395 600",
+  whatsapp: "0952 395 600",
   instagram: "linda.chinahouse",
   address: { ar: "ساحة باب توما", zh: "巴布图马广场" },
   area: { ar: "دمشق", zh: "大马士革" },
@@ -90,12 +94,18 @@ export function normalizeSettings(raw: unknown): StoreSettings {
 
 // ---------------------------------------------------------------- phone numbers
 
-/** "0912 345 678" → "963912345678" (international, digits only). */
+/** "0952 395 600" → "963952395600" (international, digits only). */
 export function toInternational(local: string) {
   const digits = local.replace(/\D/g, "");
   if (digits.startsWith("00")) return digits.slice(2);
   if (digits.startsWith(COUNTRY_CODE)) return digits;
   return COUNTRY_CODE + digits.replace(/^0/, "");
+}
+
+/** "0952 395 600" → "+963 952 395 600", for showing the number to callers abroad. */
+export function formatInternational(local: string) {
+  const rest = toInternational(local).slice(COUNTRY_CODE.length);
+  return `+${COUNTRY_CODE} ${rest.replace(/(\d{3})(?=\d)/g, "$1 ")}`.trim();
 }
 
 // ---------------------------------------------------------------- opening hours

@@ -9,12 +9,17 @@ import { localePath } from "@/i18n/config";
 import ValueMark from "@/components/ValueMark";
 import { common } from "@/i18n/messages/common";
 import { info } from "@/i18n/messages/info";
+import JsonLd from "@/components/seo/JsonLd";
+import { seo } from "@/i18n/messages/seo";
 import { getCatalog } from "@/i18n/server";
+import { storeFacts } from "@/lib/seo/facts";
+import { pageNode, STORE_ID } from "@/lib/seo/schema";
+import { pageMeta } from "@/lib/seo/site";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { lang, site } = await getCatalog();
-  const t = info[lang].about.meta;
-  return { title: t.title, description: t.description(site.name) };
+  const cat = await getCatalog();
+  const t = seo[cat.lang].about;
+  return pageMeta({ lang: cat.lang, path: "/about", title: t.title, description: t.description(storeFacts(cat)), absoluteTitle: true });
 }
 
 // Product photos shown in the arched strip at the bottom of the page.
@@ -25,12 +30,30 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
 }
 
 export default async function AboutPage() {
-  const { lang, site, products } = await getCatalog();
+  const cat = await getCatalog();
+  const { lang, site, products } = cat;
   const t = info[lang].about;
+  const about = seo[lang].about;
   const gallery = (products.filter((p) => p.featured).length >= gallerySize ? products.filter((p) => p.featured) : products).slice(0, gallerySize);
 
   return (
     <>
+      <JsonLd
+        nodes={[
+          pageNode({
+            lang,
+            path: "/about",
+            name: about.title,
+            description: about.description(storeFacts(cat)),
+            type: "AboutPage",
+            mainEntity: STORE_ID,
+            crumbs: [
+              { name: common[lang].nav.home, path: "/" },
+              { name: common[lang].nav.about, path: "/about" },
+            ],
+          }),
+        ]}
+      />
       {/* Intro: the logo is pressed on like a seal while its gold ring draws itself (pure CSS, plays from first paint) */}
       <section className="relative overflow-hidden bg-sand">
         <Petals className="hidden md:block" />

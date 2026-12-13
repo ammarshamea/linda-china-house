@@ -14,14 +14,14 @@ export async function getStoreData(): Promise<StoreData> {
   cacheLife("max");
   const db = publicClient();
   const [cats, prods, settings] = await Promise.all([
-    db.from("categories").select("id, slug, name_ar, name_zh, desc_ar, desc_zh, image, sort").order("sort"),
+    db.from("categories").select("id, slug, name_ar, name_zh, desc_ar, desc_zh, image, sort, updated_at").order("sort"),
     db
       .from("products")
       .select(
-        "id, slug, category_id, name_ar, name_zh, desc_ar, desc_zh, price, weight_ar, weight_zh, origin_ar, origin_zh, images, in_stock, featured, is_new, best_seller, sort, variant_group, flavor_ar, flavor_zh, swatch, flavors",
+        "id, slug, category_id, name_ar, name_zh, desc_ar, desc_zh, price, weight_ar, weight_zh, origin_ar, origin_zh, images, in_stock, featured, is_new, best_seller, sort, variant_group, flavor_ar, flavor_zh, swatch, flavors, updated_at",
       )
       .order("sort"),
-    db.from("settings").select("data").eq("id", 1).maybeSingle(),
+    db.from("settings").select("data, updated_at").eq("id", 1).maybeSingle(),
   ]);
   const error = cats.error ?? prods.error ?? settings.error;
   if (error) throw new Error(`Could not load the store from Supabase: ${error.message}`);
@@ -29,6 +29,7 @@ export async function getStoreData(): Promise<StoreData> {
     categories: (cats.data ?? []) as CategoryRow[],
     products: (prods.data ?? []) as ProductRow[],
     settings: normalizeSettings(settings.data?.data),
+    settingsUpdatedAt: settings.data?.updated_at ?? null,
   };
 }
 

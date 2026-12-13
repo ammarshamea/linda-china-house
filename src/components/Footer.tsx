@@ -2,12 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { localePath } from "@/i18n/config";
 import { common } from "@/i18n/messages/common";
+import { seo } from "@/i18n/messages/seo";
 import { getCatalog } from "@/i18n/server";
 
 export default async function Footer() {
   const { lang, site } = await getCatalog();
   const t = common[lang];
   const nav = t.nav;
+  const links = seo[lang].links;
   return (
     <footer className="bg-night text-[#EADBC8]">
       <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-10 px-5 pb-8 pt-14 md:px-12 md:pt-16">
@@ -24,7 +26,9 @@ export default async function Footer() {
             {lang === "ar" ? "، " : "，"}
             {site.area}
             <br />
-            <span dir="ltr">{site.phone}</span>
+            <a href={site.phoneHref} dir="ltr" className="inline-flex min-h-8 items-center text-white hover:underline">
+              {site.phoneIntl}
+            </a>
           </p>
         </div>
         <nav aria-label={t.footer.linksLabel} className="flex flex-wrap gap-16 text-[15px]">
@@ -38,6 +42,12 @@ export default async function Footer() {
             <strong className="text-white">{t.footer.contact}</strong>
             <Link href={localePath(lang, "/visit")} className="text-night-text hover:text-white">{nav.visit}</Link>
             <Link href={localePath(lang, "/contact")} className="text-night-text hover:text-white">{nav.contact}</Link>
+            <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-night-text hover:text-white">
+              {links.whatsapp}
+            </a>
+            <a href={site.mapUrl} target="_blank" rel="noopener noreferrer" className="text-night-text hover:text-white">
+              {links.map}
+            </a>
             <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-night-text hover:text-white">
               {t.footer.instagram}
             </a>
