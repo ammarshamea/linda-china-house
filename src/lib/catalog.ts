@@ -22,6 +22,9 @@ export type CategoryRow = {
   sort: number;
 };
 
+/** One flavour a product comes in. `color` is "#RRGGBB". */
+export type Flavor = { ar: string; zh: string; color: string };
+
 export type ProductRow = {
   id: number;
   slug: string;
@@ -45,6 +48,7 @@ export type ProductRow = {
   flavor_ar: string | null;
   flavor_zh: string | null;
   swatch: string | null;
+  flavors: Flavor[];
 };
 
 /** Everything the public site needs, as loaded from the database. Serializable. */
@@ -71,8 +75,10 @@ export function mediaUrl(path: string | null | undefined) {
   return `${SUPABASE_URL}/storage/v1/object/public/media/${path}`;
 }
 
-/** Prices are whole Syrian pounds: "1,250 ل.س" / "1,250 叙镑". */
+/** Prices are whole Syrian pounds: "1,250 ل.س" / "1,250 叙镑". A price of 0 means "not set". */
 export function formatPrice(n: number, lang: Lang) {
+  // No price set yet: invite the visitor to ask instead of showing a zero.
+  if (!(n > 0)) return lang === "ar" ? "اسأل عن السعر" : "价格请咨询";
   const num = Math.round(n).toLocaleString("en-US");
   return lang === "ar" ? `${num} ل.س` : `${num} 叙镑`;
 }
@@ -141,6 +147,8 @@ export type Product = {
   flavor?: string;
   swatch?: string;
   group?: string; // products sharing a group are shown as flavour variants of each other
+  /** The flavours this product comes in, in the page's language. Empty for most products. */
+  flavors: { name: string; color: string }[];
 };
 
 /** Everything in the catalog, resolved to one language. */
@@ -175,6 +183,9 @@ export function makeCatalog(lang: Lang, data: StoreData) {
         flavor: (lang === "ar" ? p.flavor_ar : p.flavor_zh) || undefined,
         swatch: p.swatch || undefined,
         group: p.variant_group || undefined,
+        flavors: (Array.isArray(p.flavors) ? p.flavors : [])
+          .map((f) => ({ name: (lang === "ar" ? f.ar || f.zh : f.zh || f.ar) ?? "", color: f.color }))
+          .filter((f) => f.name),
       };
     });
 

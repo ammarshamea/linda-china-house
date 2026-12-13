@@ -1,4 +1,5 @@
 // Shapes sent from the dashboard forms to the Server Actions.
+import type { Flavor } from "@/lib/catalog";
 import type { StoreSettings } from "@/lib/store-settings";
 
 export type ActionResult = { ok: true; id?: number } | { ok: false; error: string; field?: string };
@@ -26,6 +27,7 @@ export type ProductInput = {
   flavor_ar: string | null;
   flavor_zh: string | null;
   swatch: string | null;
+  flavors: Flavor[];
 };
 
 export type CategoryInput = {

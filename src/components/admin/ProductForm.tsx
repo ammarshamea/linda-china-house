@@ -10,6 +10,7 @@ import { admin } from "@/i18n/messages/admin";
 import type { ProductInput } from "@/lib/admin/types";
 import type { CategoryRow, ProductRow } from "@/lib/catalog";
 import { errorText } from "./errors";
+import FlavorsEditor from "./FlavorsEditor";
 import ImageUploader from "./ImageUploader";
 import { BilingualInput } from "./BilingualInput";
 import { CameraIcon, CameraInput } from "./CameraCapture";
@@ -38,8 +39,8 @@ function fromGuess(res: IdentifyResult) {
       category_id: g.category_id,
       origin_ar: china ? CHINA.ar : g.origin_ar,
       origin_zh: china ? CHINA.zh : g.origin_zh,
-      flavor_ar: g.flavor_ar || null,
-      flavor_zh: g.flavor_zh || null,
+      // The flavour printed on the pack becomes the first one in the list.
+      flavors: g.flavor_ar || g.flavor_zh ? [{ ar: g.flavor_ar, zh: g.flavor_zh, color: "#C8070A" }] : [],
     } satisfies Partial<ProductInput>,
   };
 }
@@ -66,6 +67,7 @@ const empty = (categoryId: number, sort: number): ProductInput => ({
   flavor_ar: null,
   flavor_zh: null,
   swatch: null,
+  flavors: [],
 });
 
 export default function ProductForm({ lang, product, categories, nextSort, photo }: Props) {
@@ -74,7 +76,7 @@ export default function ProductForm({ lang, product, categories, nextSort, photo
   const cam = p.camera;
   const router = useRouter();
   const [form, setForm] = useState<ProductInput>(() => {
-    if (product) return { ...product };
+    if (product) return { ...product, flavors: Array.isArray(product.flavors) ? product.flavors : [] };
     const fresh = empty(categories[0]?.id ?? 0, nextSort);
     return photo ? { ...fresh, images: [photo] } : fresh;
   });
@@ -301,12 +303,18 @@ export default function ProductForm({ lang, product, categories, nextSort, photo
         </div>
       </Card>
 
-      <details className="rounded-3xl border border-line bg-white p-5 md:p-7" open={!!form.variant_group}>
+      <Card title={p.flavors.title} text={p.flavors.hint}>
+        <FlavorsEditor value={form.flavors} onChange={(v) => set("flavors", v)} t={p.flavors} />
+      </Card>
+
+      {/* The older way (separate products linked by a group name): shown only where it is in use. */}
+      {form.variant_group !== null && (
+      <details className="rounded-3xl border border-line bg-white p-5 md:p-7">
         <summary className="cursor-pointer font-display text-lg font-bold">{p.variants}</summary>
         <p className="mt-2 text-sm text-muted">{p.variantsHint}</p>
         <div className="mt-4 grid gap-4 md:grid-cols-[1fr_auto]">
           <Field label={p.group} htmlFor="f-group">
-            <input id="f-group" dir="ltr" className={inputClass} value={form.variant_group ?? ""} onChange={(e) => set("variant_group", e.target.value || null)} />
+            <input id="f-group" dir="ltr" className={inputClass} value={form.variant_group ?? ""} onChange={(e) => set("variant_group", e.target.value)} />
           </Field>
           <Field label={p.swatch} htmlFor="f-swatch">
             <input id="f-swatch" type="color" className="h-11 w-20 cursor-pointer rounded-xl border border-line-strong bg-white p-1" value={form.swatch ?? "#C8070A"} onChange={(e) => set("swatch", e.target.value)} />
@@ -322,6 +330,7 @@ export default function ProductForm({ lang, product, categories, nextSort, photo
           </div>
         </div>
       </details>
+      )}
 
       {/* Sticky action bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur md:start-64">

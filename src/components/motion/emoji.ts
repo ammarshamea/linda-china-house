@@ -48,6 +48,8 @@ const CATEGORY_EMOJI: Record<string, EmojiName> = {
   "drinks-dairy": "bubbleTea",
   "dried-fruit": "mango",
   decorations: "dragon",
+  "christmas-decor": "snowman",
+  "greeting-cards": "gift",
 };
 
 export const categoryEmoji = (slug: string | null | undefined): EmojiName | undefined =>

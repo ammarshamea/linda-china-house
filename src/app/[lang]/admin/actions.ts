@@ -97,6 +97,11 @@ function cleanProduct(p: ProductInput) {
     flavor_ar: text(p.flavor_ar, 60) || null,
     flavor_zh: text(p.flavor_zh, 60) || null,
     swatch: /^#[0-9a-fA-F]{6}$/.test(p.swatch ?? "") ? p.swatch : null,
+    // Rows left empty are dropped; a name given in one language only is kept as it is.
+    flavors: (Array.isArray(p.flavors) ? p.flavors : [])
+      .map((f) => ({ ar: text(f?.ar, 40), zh: text(f?.zh, 40), color: /^#[0-9a-fA-F]{6}$/.test(f?.color ?? "") ? f.color : "#C8070A" }))
+      .filter((f) => f.ar || f.zh)
+      .slice(0, 12),
   };
 }
 

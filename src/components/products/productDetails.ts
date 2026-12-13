@@ -3,6 +3,9 @@
 import { productTexts } from "@/i18n/messages/products";
 import type { Catalog, Product } from "@/lib/catalog";
 
+/** Categories that are not food: no "sealed pack" wording. */
+const NOT_FOOD = ["decorations", "christmas-decor", "greeting-cards"];
+
 /** Line under the title: the variant group's subtitle when there is one, otherwise "original pack". */
 export function subtitleFor(c: Catalog, p: Product): string {
   const t = productTexts[c.lang].product;
@@ -13,7 +16,7 @@ export function specsFor(c: Catalog, p: Product) {
   const t = productTexts[c.lang].product.specs;
   return [
     { label: t.origin, value: p.origin || t.originValue },
-    { label: t.packaging, value: p.category === "decorations" ? t.packagingOriginal : t.packagingSealed },
+    { label: t.packaging, value: NOT_FOOD.includes(p.category) ? t.packagingOriginal : t.packagingSealed },
     { label: t.storage, value: t.storageByCategory[p.category] ?? t.storageDefault },
   ];
 }
@@ -33,5 +36,7 @@ export function relatedTo(c: Catalog, p: Product, count = 4) {
 }
 
 /** Prefilled WhatsApp message asking about a product, in the page's language. */
-export const whatsappMessage = (c: Catalog, p: Product) =>
-  productTexts[c.lang].product.whatsappMessage(c.site.name, p.name);
+export const whatsappMessage = (c: Catalog, p: Product, flavor?: string) => {
+  const t = productTexts[c.lang].product;
+  return t.whatsappMessage(c.site.name, flavor ? t.withFlavor(p.name, flavor) : p.name);
+};

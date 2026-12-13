@@ -18,7 +18,7 @@ export async function getStoreData(): Promise<StoreData> {
     db
       .from("products")
       .select(
-        "id, slug, category_id, name_ar, name_zh, desc_ar, desc_zh, price, weight_ar, weight_zh, origin_ar, origin_zh, images, in_stock, featured, is_new, best_seller, sort, variant_group, flavor_ar, flavor_zh, swatch",
+        "id, slug, category_id, name_ar, name_zh, desc_ar, desc_zh, price, weight_ar, weight_zh, origin_ar, origin_zh, images, in_stock, featured, is_new, best_seller, sort, variant_group, flavor_ar, flavor_zh, swatch, flavors",
       )
       .order("sort"),
     db.from("settings").select("data").eq("id", 1).maybeSingle(),

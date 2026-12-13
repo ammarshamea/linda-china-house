@@ -47,6 +47,16 @@ export default function ProductCard({ product, lang, sizes = "(min-width: 1024px
           {product.categoryName}
         </span>
         <span className="text-[15px] font-semibold leading-normal transition-colors group-hover:text-red md:text-base">{product.name}</span>
+        {product.flavors.length > 1 && (
+          <span className="flex items-center gap-1.5 text-xs text-muted">
+            <span aria-hidden="true" className="flex -space-x-1 rtl:space-x-reverse">
+              {product.flavors.slice(0, 5).map((f, i) => (
+                <span key={i} className="size-3.5 rounded-full border-[1.5px] border-white shadow-[0_0_0_1px_var(--color-line-strong)]" style={{ background: f.color }} />
+              ))}
+            </span>
+            {t.flavorsCount(product.flavors.length)}
+          </span>
+        )}
         <span className="flex items-center justify-between gap-2">
           <span className="text-base font-bold text-red md:text-[17px]">{formatPrice(product.price, lang)}</span>
           <svg

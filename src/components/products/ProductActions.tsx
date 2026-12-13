@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { localePath, type Lang } from "@/i18n/config";
 import { common } from "@/i18n/messages/common";
 import { productTexts } from "@/i18n/messages/products";
+import { useFlavorHref } from "./FlavorChoice";
 
 const ChatIcon = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -17,9 +20,10 @@ const PinIcon = () => (
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-/** WhatsApp and store buttons inside the product info column (md and up). */
-export function ProductActions({ lang, whatsappHref }: { lang: Lang; whatsappHref: string }) {
+/** WhatsApp and store buttons inside the product info column (md and up). The message names the picked flavour. */
+export function ProductActions({ lang, whatsappHref: base }: { lang: Lang; whatsappHref: string }) {
   const t = productTexts[lang].product;
+  const whatsappHref = useFlavorHref(base);
   return (
     <div className="mt-1 hidden flex-wrap gap-3 md:flex">
       <a
@@ -41,8 +45,9 @@ export function ProductActions({ lang, whatsappHref }: { lang: Lang; whatsappHre
 }
 
 /** Bottom bar that stays on screen while scrolling the product page on phones. */
-export function MobileActionBar({ lang, whatsappHref }: { lang: Lang; whatsappHref: string }) {
+export function MobileActionBar({ lang, whatsappHref: base }: { lang: Lang; whatsappHref: string }) {
   const t = productTexts[lang].product;
+  const whatsappHref = useFlavorHref(base);
   return (
     <div className="sticky bottom-0 z-30 flex gap-2.5 border-t border-line bg-white px-5 pb-[max(22px,env(safe-area-inset-bottom))] pt-3.5 shadow-[0_-10px_24px_-16px_rgba(60,20,10,0.25)] md:hidden">
       <a

@@ -6,7 +6,7 @@ import type { sessionClient } from "@/lib/supabase/server";
 type Client = Awaited<ReturnType<typeof sessionClient>>;
 
 const PRODUCT_COLUMNS =
-  "id, slug, category_id, name_ar, name_zh, desc_ar, desc_zh, price, weight_ar, weight_zh, origin_ar, origin_zh, images, in_stock, featured, is_new, best_seller, sort, variant_group, flavor_ar, flavor_zh, swatch";
+  "id, slug, category_id, name_ar, name_zh, desc_ar, desc_zh, price, weight_ar, weight_zh, origin_ar, origin_zh, images, in_stock, featured, is_new, best_seller, sort, variant_group, flavor_ar, flavor_zh, swatch, flavors";
 
 /** Fresh (uncached) reads for the dashboard. */
 export async function adminProducts(db: Client) {

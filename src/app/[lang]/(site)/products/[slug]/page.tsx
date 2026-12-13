@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
+import FlavorChoice, { FlavorProvider } from "@/components/products/FlavorChoice";
 import FlavorPicker from "@/components/products/FlavorPicker";
 import { MobileActionBar, ProductActions } from "@/components/products/ProductActions";
 import ProductGallery from "@/components/products/ProductGallery";
@@ -69,12 +70,13 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/products/[slug
   const variants = variantsOf(cat, product);
   const related = relatedTo(cat, product);
   const whatsappHref = whatsappLink(whatsappMessage(cat, product));
+  const flavors = product.flavors.map((f) => ({ ...f, href: whatsappLink(whatsappMessage(cat, product, f.name)) }));
   const subtitle = subtitleFor(cat, product);
   const categoryHref = category && localePath(lang, `/products?category=${category.slug}`);
   const crumbLink = "text-muted hover:text-red";
 
   return (
-    <div>
+    <FlavorProvider options={flavors}>
       <div className="mx-auto max-w-[1280px] px-5 pb-8 pt-4 md:px-12 md:pb-24 md:pt-8">
         <nav aria-label={c.breadcrumb} className="mb-4 md:mb-8">
           <ol className="flex flex-wrap gap-1.5 text-[13px] text-muted md:gap-2 md:text-sm">
@@ -142,6 +144,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/products/[slug
 
             <p className="text-[15px] leading-[1.85] text-body md:text-[17px] md:leading-[1.9]">{product.desc}</p>
 
+            <FlavorChoice label={t.flavor} hint={t.flavorPick} />
             <FlavorPicker lang={lang} product={product} variants={variants} />
 
             <ProductActions lang={lang} whatsappHref={whatsappHref} />
@@ -188,6 +191,6 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/products/[slug
       </div>
 
       <MobileActionBar lang={lang} whatsappHref={whatsappHref} />
-    </div>
+    </FlavorProvider>
   );
 }
