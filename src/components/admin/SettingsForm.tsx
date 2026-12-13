@@ -8,7 +8,8 @@ import { admin } from "@/i18n/messages/admin";
 import type { SettingsInput } from "@/lib/admin/types";
 import { hoursGroups, type DayHours } from "@/lib/store-settings";
 import { errorText } from "./errors";
-import { BilingualInput, btn, Card, Field, inputClass, Status } from "./ui";
+import { BilingualInput } from "./BilingualInput";
+import { btn, Card, Field, inputClass, Status } from "./ui";
 
 /** Week shown starting on Saturday, like on the site. */
 const WEEK = [6, 0, 1, 2, 3, 4, 5];

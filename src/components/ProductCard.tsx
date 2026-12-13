@@ -35,7 +35,7 @@ export default function ProductCard({ product, lang, sizes = "(min-width: 1024px
         )}
         {product.inStock && product.bestSeller && (
           <span className="absolute bottom-2.5 start-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 py-1 pe-2.5 ps-1.5 text-xs font-semibold text-red-deep shadow-sm md:bottom-3 md:start-3">
-            <AnimatedEmoji name="trophy" play="hover" size={18} />
+            <AnimatedEmoji name="trophy" size={18} />
             {t.bestSeller}
           </span>
         )}
@@ -43,7 +43,7 @@ export default function ProductCard({ product, lang, sizes = "(min-width: 1024px
       </span>
       <span data-r="text" className="flex flex-col gap-0.5 px-1">
         <span className="inline-flex items-center gap-1 text-xs font-medium text-red-deep md:text-[13px]">
-          {product.category === "spicy" && <AnimatedEmoji name="fire" play="hover" size={16} />}
+          {product.category === "spicy" && <AnimatedEmoji name="fire" size={16} />}
           {product.categoryName}
         </span>
         <span className="text-[15px] font-semibold leading-normal transition-colors group-hover:text-red md:text-base">{product.name}</span>

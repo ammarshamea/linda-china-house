@@ -2,17 +2,47 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { deleteProduct, saveProduct } from "@/app/[lang]/admin/actions";
+import { identifyProduct, type IdentifyResult } from "@/app/[lang]/admin/identify-action";
 import type { Lang } from "@/i18n/config";
 import { admin } from "@/i18n/messages/admin";
 import type { ProductInput } from "@/lib/admin/types";
 import type { CategoryRow, ProductRow } from "@/lib/catalog";
 import { errorText } from "./errors";
 import ImageUploader from "./ImageUploader";
-import { BilingualInput, btn, Card, Field, inputClass, Status, Toggle } from "./ui";
+import { BilingualInput } from "./BilingualInput";
+import { CameraIcon, CameraInput } from "./CameraCapture";
+import { uploadImage } from "./uploadImage";
+import { btn, Card, Field, inputClass, Status, Toggle } from "./ui";
 
-type Props = { lang: Lang; product: ProductRow | null; categories: CategoryRow[]; nextSort: number };
+type Props = { lang: Lang; product: ProductRow | null; categories: CategoryRow[]; nextSort: number; photo?: string };
+
+const CHINA = { ar: "الصين", zh: "中国" };
+const isChina = (ar: string, zh: string) => [ar.trim(), zh.trim()].every((v) => !v || v === CHINA.ar || v === CHINA.zh);
+
+type Ai = { state: "idle" | "uploading" | "reading" | "done" } | { state: "error"; error: string };
+
+/** The fields a photo fills in. Price stays with the owner. */
+function fromGuess(res: IdentifyResult) {
+  if (!res.ok) return null;
+  const g = res.product;
+  const china = g.made_in_china || !g.origin_ar;
+  return {
+    china,
+    fields: {
+      name_ar: g.name_ar,
+      name_zh: g.name_zh,
+      desc_ar: g.desc_ar,
+      desc_zh: g.desc_zh,
+      category_id: g.category_id,
+      origin_ar: china ? CHINA.ar : g.origin_ar,
+      origin_zh: china ? CHINA.zh : g.origin_zh,
+      flavor_ar: g.flavor_ar || null,
+      flavor_zh: g.flavor_zh || null,
+    } satisfies Partial<ProductInput>,
+  };
+}
 
 const empty = (categoryId: number, sort: number): ProductInput => ({
   slug: "",
@@ -24,8 +54,8 @@ const empty = (categoryId: number, sort: number): ProductInput => ({
   price: 0,
   weight_ar: "",
   weight_zh: "",
-  origin_ar: "الصين",
-  origin_zh: "中国",
+  origin_ar: CHINA.ar,
+  origin_zh: CHINA.zh,
   images: [],
   in_stock: true,
   featured: false,
@@ -38,11 +68,18 @@ const empty = (categoryId: number, sort: number): ProductInput => ({
   swatch: null,
 });
 
-export default function ProductForm({ lang, product, categories, nextSort }: Props) {
+export default function ProductForm({ lang, product, categories, nextSort, photo }: Props) {
   const t = admin[lang];
   const p = t.products;
+  const cam = p.camera;
   const router = useRouter();
-  const [form, setForm] = useState<ProductInput>(() => (product ? { ...product } : empty(categories[0]?.id ?? 0, nextSort)));
+  const [form, setForm] = useState<ProductInput>(() => {
+    if (product) return { ...product };
+    const fresh = empty(categories[0]?.id ?? 0, nextSort);
+    return photo ? { ...fresh, images: [photo] } : fresh;
+  });
+  const [china, setChina] = useState(() => isChina(form.origin_ar, form.origin_zh));
+  const [ai, setAi] = useState<Ai>({ state: photo ? "reading" : "idle" });
   const [error, setError] = useState<{ code: string; field?: string } | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
@@ -52,11 +89,64 @@ export default function ProductForm({ lang, product, categories, nextSort }: Pro
   };
   const fieldError = (field: string) => (error?.field === field ? errorText(t, error.code) : undefined);
 
+  /** Puts what the photo told us into the form, then hands the owner the one field left: price. */
+  function applyGuess(res: IdentifyResult) {
+    const guess = fromGuess(res);
+    if (!guess) {
+      setAi({ state: "error", error: res.ok ? "identifyFailed" : res.error });
+      return;
+    }
+    setForm((f) => ({ ...f, ...guess.fields }));
+    setChina(guess.china);
+    setAi({ state: "done" });
+    setSaved(false);
+    requestAnimationFrame(() => document.getElementById("f-price")?.focus());
+  }
+
+  // Arrived from "Add with camera": the photo is uploaded already, read it once.
+  useEffect(() => {
+    if (!photo) return;
+    let live = true;
+    identifyProduct({ path: photo }).then(
+      (res) => live && applyGuess(res),
+      () => live && setAi({ state: "error", error: "identifyFailed" }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [photo]);
+
+  async function takePhoto(file: File) {
+    setAi({ state: "uploading" });
+    let path: string;
+    try {
+      path = await uploadImage(file, "products");
+    } catch {
+      setAi({ state: "error", error: "upload" });
+      return;
+    }
+    setForm((f) => ({ ...f, images: [path, ...f.images] }));
+    setAi({ state: "reading" });
+    try {
+      applyGuess(await identifyProduct({ path }));
+    } catch {
+      setAi({ state: "error", error: "identifyFailed" });
+    }
+  }
+
+  function setMadeInChina(on: boolean) {
+    setChina(on);
+    setForm((f) => ({ ...f, origin_ar: on ? CHINA.ar : "", origin_zh: on ? CHINA.zh : "" }));
+    setSaved(false);
+    if (!on) requestAnimationFrame(() => document.getElementById(`f-origin-${lang}`)?.focus());
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     start(async () => {
-      const res = await saveProduct({ ...form, id: product?.id });
+      const origin = china ? { origin_ar: CHINA.ar, origin_zh: CHINA.zh } : {};
+      const res = await saveProduct({ ...form, ...origin, id: product?.id });
       if (!res.ok) {
         setError({ code: res.error, field: res.field });
         if (res.field) document.getElementById(`f-${res.field.replace("_", "-")}`)?.focus();
@@ -81,6 +171,42 @@ export default function ProductForm({ lang, product, categories, nextSort }: Pro
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5 pb-28">
+      {!product && (
+        <section className="relative overflow-hidden rounded-3xl bg-[radial-gradient(120%_140%_at_0%_0%,#5A1512_0%,#2A1714_60%)] p-5 text-white shadow-[0_24px_50px_-34px_rgba(42,23,20,0.9)] md:p-7">
+          <div className="flex flex-wrap items-center gap-4 md:gap-5">
+            <span aria-hidden="true" className="grid size-14 flex-none place-items-center rounded-2xl bg-white/10 text-[#F6D47C] ring-1 ring-white/15">
+              <CameraIcon size={26} />
+            </span>
+            <div className="flex min-w-[220px] flex-1 flex-col gap-1">
+              <h2 className="font-display text-xl font-bold">{cam.title}</h2>
+              <p className="text-sm leading-6 text-white/75">{cam.text}</p>
+            </div>
+            <CameraInput
+              label={ai.state === "idle" ? cam.take : cam.retake}
+              busy={ai.state === "uploading" || ai.state === "reading"}
+              onFile={takePhoto}
+              className={`${btn.primary} w-full sm:w-auto`}
+            />
+          </div>
+          <div aria-live="polite" className="empty:hidden">
+            {(ai.state === "uploading" || ai.state === "reading") && (
+              <div className="mt-5 flex flex-col gap-2">
+                <span className="text-sm font-semibold text-white/90">{ai.state === "uploading" ? cam.uploading : cam.reading}</span>
+                <span className="relative block h-1 overflow-hidden rounded-full bg-white/15">
+                  <span className="lch-scan absolute inset-y-0 w-1/3 rounded-full bg-linear-to-r from-transparent via-[#F6D47C] to-transparent" />
+                </span>
+              </div>
+            )}
+            {ai.state === "done" && <p className="mt-4 rounded-xl bg-[#1F8A4C]/25 px-3.5 py-2 text-sm font-semibold text-[#CFF3DC]">{cam.done}</p>}
+            {ai.state === "error" && (
+              <p className="mt-4 rounded-xl bg-white/10 px-3.5 py-2 text-sm font-semibold text-[#FFD0C8]">
+                {cam.errors[ai.error as keyof typeof cam.errors] ?? cam.errors.identifyFailed}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
       <Card>
         <div className="flex flex-col gap-5">
           <BilingualInput
@@ -124,21 +250,24 @@ export default function ProductForm({ lang, product, categories, nextSort }: Pro
               </select>
             </Field>
           </div>
-          <BilingualInput
-            id="f-weight"
-            label={p.weight}
-            labels={labels}
-            placeholder={p.weightPlaceholder}
-            value={{ ar: form.weight_ar, zh: form.weight_zh }}
-            onChange={(v) => setForm((f) => ({ ...f, weight_ar: v.ar, weight_zh: v.zh }))}
-          />
-          <BilingualInput
-            id="f-origin"
-            label={p.origin}
-            labels={labels}
-            value={{ ar: form.origin_ar, zh: form.origin_zh }}
-            onChange={(v) => setForm((f) => ({ ...f, origin_ar: v.ar, origin_zh: v.zh }))}
-          />
+          <div className="flex flex-col gap-3">
+            <Toggle label={p.madeInChina} checked={china} onChange={setMadeInChina} />
+            {china ? (
+              <p className="px-1 text-[13px] text-muted">{p.madeInChinaHint}</p>
+            ) : (
+              <div className="lch-reveal">
+                <BilingualInput
+                  id="f-origin"
+                  label={p.origin}
+                  labels={labels}
+                  required
+                  placeholder={p.originPlaceholder}
+                  value={{ ar: form.origin_ar, zh: form.origin_zh }}
+                  onChange={(v) => setForm((f) => ({ ...f, origin_ar: v.ar, origin_zh: v.zh }))}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </Card>
 
@@ -175,19 +304,22 @@ export default function ProductForm({ lang, product, categories, nextSort }: Pro
       <details className="rounded-3xl border border-line bg-white p-5 md:p-7" open={!!form.variant_group}>
         <summary className="cursor-pointer font-display text-lg font-bold">{p.variants}</summary>
         <p className="mt-2 text-sm text-muted">{p.variantsHint}</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="mt-4 grid gap-4 md:grid-cols-[1fr_auto]">
           <Field label={p.group} htmlFor="f-group">
             <input id="f-group" dir="ltr" className={inputClass} value={form.variant_group ?? ""} onChange={(e) => set("variant_group", e.target.value || null)} />
-          </Field>
-          <Field label={`${p.flavor} (${t.common.arabic})`} htmlFor="f-flavor-ar">
-            <input id="f-flavor-ar" dir="rtl" lang="ar" className={inputClass} value={form.flavor_ar ?? ""} onChange={(e) => set("flavor_ar", e.target.value || null)} />
-          </Field>
-          <Field label={`${p.flavor} (${t.common.chinese})`} htmlFor="f-flavor-zh">
-            <input id="f-flavor-zh" dir="ltr" lang="zh-CN" className={inputClass} value={form.flavor_zh ?? ""} onChange={(e) => set("flavor_zh", e.target.value || null)} />
           </Field>
           <Field label={p.swatch} htmlFor="f-swatch">
             <input id="f-swatch" type="color" className="h-11 w-20 cursor-pointer rounded-xl border border-line-strong bg-white p-1" value={form.swatch ?? "#C8070A"} onChange={(e) => set("swatch", e.target.value)} />
           </Field>
+          <div className="md:col-span-2">
+            <BilingualInput
+              id="f-flavor"
+              label={p.flavor}
+              labels={labels}
+              value={{ ar: form.flavor_ar ?? "", zh: form.flavor_zh ?? "" }}
+              onChange={(v) => setForm((f) => ({ ...f, flavor_ar: v.ar || null, flavor_zh: v.zh || null }))}
+            />
+          </div>
         </div>
       </details>
 

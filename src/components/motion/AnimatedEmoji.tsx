@@ -5,15 +5,6 @@ import type { AnimationItem } from "lottie-web";
 import { basePath } from "@/i18n/config";
 import { emojiSrc, type EmojiName } from "./emoji";
 
-/**
- * How the animation plays.
- * - loop: plays continuously while on screen, pauses off screen (use for one or two signature icons).
- * - once: plays once when it comes into view; hovering, focusing or tapping its link/button replays it.
- * - hover: shows the still image until the user hovers, focuses or taps its link/button, then plays once.
- * - view: plays once every time it comes into view (made for the moving announcement ticker).
- */
-export type EmojiPlay = "loop" | "once" | "hover" | "view";
-
 type Props = {
   name: EmojiName;
   /** Square size in px. Leave out to size it with `className` (e.g. "size-7 md:size-10"). */
@@ -21,10 +12,9 @@ type Props = {
   className?: string;
   /** Spoken name. Leave out when nearby text already says the same thing (the emoji is then hidden from screen readers). */
   label?: string;
-  play?: EmojiPlay;
   /** Playback rate, 1 = original. */
   speed?: number;
-  /** Seconds to wait after coming into view before a `once` animation starts (to land with its heading). */
+  /** Seconds to wait after first coming into view before the loop starts (to land with its heading, or to stagger a row). */
   delay?: number;
 };
 
@@ -49,9 +39,10 @@ function loadFile(url: string) {
 
 /**
  * Google Noto animated emoji. The still image renders on the server (no layout shift, works without
- * JavaScript); the animation replaces it once loaded and visible. Reduced motion keeps the still image.
+ * JavaScript); the animation replaces it once loaded and then loops continuously while on screen
+ * (paused off screen to save work). Reduced motion keeps the still image.
  */
-export default function AnimatedEmoji({ name, size, className = "", label, play = "once", speed = 1, delay = 0.2 }: Props) {
+export default function AnimatedEmoji({ name, size, className = "", label, speed = 1, delay = 0.2 }: Props) {
   const rootRef = useRef<HTMLSpanElement>(null);
   const stageRef = useRef<HTMLSpanElement>(null);
   const src = emojiSrc(name);
@@ -64,36 +55,26 @@ export default function AnimatedEmoji({ name, size, className = "", label, play 
     let anim: AnimationItem | null = null;
     let disposed = false;
     let inView = false;
-    let startedOnce = false;
+    let started = false;
     let timer = 0;
-    const host = root.closest<HTMLElement>("a, button, [data-emoji-host]") ?? root;
 
-    const reveal = () => root.setAttribute("data-live", "");
-    const replay = () => {
+    const sync = () => {
       if (!anim) return;
-      reveal();
-      anim.goToAndPlay(0, true);
-    };
-    const sync = (entered = false) => {
-      if (!anim) return;
-      if (play === "loop") {
-        if (inView) {
-          reveal();
-          anim.play();
-        } else anim.pause();
-      } else if (play === "once" && inView && !startedOnce) {
-        startedOnce = true;
-        timer = window.setTimeout(replay, delay * 1000);
-      } else if (play === "view" && inView && (entered || !startedOnce)) {
-        // Plays again each time it comes back into view (e.g. every pass of a moving ticker).
-        startedOnce = true;
+      if (!inView) {
         window.clearTimeout(timer);
-        timer = window.setTimeout(replay, delay * 1000);
+        anim.pause();
+      } else if (started) {
+        anim.play();
+      } else {
+        // First time on screen: wait the start delay, then show the animation and loop for good.
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          if (!anim || !inView) return;
+          started = true;
+          root.setAttribute("data-live", "");
+          anim.play();
+        }, delay * 1000);
       }
-    };
-    // Replays on intent; a finished one-shot animation is paused on its last frame.
-    const onIntent = () => {
-      if (play !== "loop" && anim && anim.isPaused) replay();
     };
 
     const load = async () => {
@@ -103,16 +84,13 @@ export default function AnimatedEmoji({ name, size, className = "", label, play 
         anim = lottie.loadAnimation({
           container: stage,
           renderer: "svg",
-          loop: play === "loop",
+          loop: true,
           autoplay: false,
           animationData: JSON.parse(json), // a fresh copy each time: the player mutates its data
           rendererSettings: { preserveAspectRatio: "xMidYMid meet", progressiveLoad: true },
         });
         anim.setSpeed(speed);
-        anim.addEventListener("DOMLoaded", () => sync());
-        // Noto animations are built to loop, so their last frame is not always a resting pose
-        // (the glowing star ends almost empty). A finished one-shot fades back to the still image.
-        anim.addEventListener("complete", () => root.removeAttribute("data-live"));
+        anim.addEventListener("DOMLoaded", sync);
       } catch {
         // Network or parse error: the still image simply stays.
       }
@@ -130,30 +108,23 @@ export default function AnimatedEmoji({ name, size, className = "", label, play 
     );
     const seen = new IntersectionObserver(
       (entries) => {
-        const was = inView;
         inView = entries[entries.length - 1].isIntersecting;
-        sync(inView && !was);
+        sync();
       },
       { threshold: 0.5 },
     );
     near.observe(root);
     seen.observe(root);
-    host.addEventListener("pointerenter", onIntent);
-    host.addEventListener("focusin", onIntent);
-    host.addEventListener("pointerdown", onIntent);
 
     return () => {
       disposed = true;
       window.clearTimeout(timer);
       near.disconnect();
       seen.disconnect();
-      host.removeEventListener("pointerenter", onIntent);
-      host.removeEventListener("focusin", onIntent);
-      host.removeEventListener("pointerdown", onIntent);
       anim?.destroy();
       root.removeAttribute("data-live");
     };
-  }, [name, play, speed, delay, src.lottie]);
+  }, [name, speed, delay, src.lottie]);
 
   return (
     <span

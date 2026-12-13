@@ -13,7 +13,6 @@ export function specsFor(c: Catalog, p: Product) {
   const t = productTexts[c.lang].product.specs;
   return [
     { label: t.origin, value: p.origin || t.originValue },
-    { label: t.weight, value: p.weight },
     { label: t.packaging, value: p.category === "decorations" ? t.packagingOriginal : t.packagingSealed },
     { label: t.storage, value: t.storageByCategory[p.category] ?? t.storageDefault },
   ];
@@ -35,4 +34,4 @@ export function relatedTo(c: Catalog, p: Product, count = 4) {
 
 /** Prefilled WhatsApp message asking about a product, in the page's language. */
 export const whatsappMessage = (c: Catalog, p: Product) =>
-  productTexts[c.lang].product.whatsappMessage(c.site.name, p.name, p.weight);
+  productTexts[c.lang].product.whatsappMessage(c.site.name, p.name);

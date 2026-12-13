@@ -10,7 +10,8 @@ import type { CategoryInput } from "@/lib/admin/types";
 import type { CategoryRow } from "@/lib/catalog";
 import { errorText } from "./errors";
 import ImageUploader from "./ImageUploader";
-import { BilingualInput, btn, Card, Field, inputClass, Status } from "./ui";
+import { BilingualInput } from "./BilingualInput";
+import { btn, Card, Field, inputClass, Status } from "./ui";
 
 export default function CategoryForm({ lang, category, nextSort }: { lang: Lang; category: CategoryRow | null; nextSort: number }) {
   const t = admin[lang];

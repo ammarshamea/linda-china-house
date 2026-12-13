@@ -18,7 +18,7 @@ export default function SeasonalEmoji({ theme }: { theme: ThemeId }) {
     <span className="mt-1 flex items-center gap-1.5 md:gap-2.5">
       {list.map((name, i) => (
         <span key={name} data-emoji-host className="grid size-11 place-items-center rounded-full bg-white/10 ring-1 ring-white/15 md:size-14">
-          <AnimatedEmoji name={name} play="once" delay={0.5 + i * 0.35} className="size-8 md:size-10" />
+          <AnimatedEmoji name={name} delay={0.5 + i * 0.35} className="size-8 md:size-10" />
         </span>
       ))}
     </span>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Noto_Sans_SC, Noto_Serif_SC, Tajawal } from "next/font/google";
 import { LangProvider } from "@/i18n/client";
 import { basePath, dir, htmlLang, locales } from "@/i18n/config";
@@ -21,10 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `${site.name} · ${common[lang].meta.title}`, template: `%s · ${site.name}` },
     description: site.tagline,
-    icons: { icon: `${basePath}/brand/logo.svg` },
+    icons: { icon: `${basePath}/brand/logo.svg`, apple: `${basePath}/icons/apple-touch-icon.png` },
+    appleWebApp: { capable: true, title: "Linda China", statusBarStyle: "default" },
     alternates: { languages: { ar: `${basePath}/ar`, "zh-CN": `${basePath}/zh` } },
   };
 }
+
+export const viewport: Viewport = { themeColor: "#C8070A" };
 
 export default async function LangLayout({ children }: LayoutProps<"/[lang]">) {
   const [lang, data, theme] = await Promise.all([getLang(), getStoreData(), getActiveTheme()]);

@@ -4,7 +4,7 @@ import CategoryStrip from "@/components/home/CategoryStrip";
 import Featured from "@/components/home/Featured";
 import Features from "@/components/home/Features";
 import Hero from "@/components/home/Hero";
-import Intro from "@/components/home/Intro";
+import Intro from "@/components/intro/Intro";
 import NewArrivals from "@/components/home/NewArrivals";
 import VisitSection from "@/components/home/VisitSection";
 import SeasonalEmoji from "@/components/motion/SeasonalEmoji";

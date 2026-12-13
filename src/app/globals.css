@@ -259,10 +259,8 @@ html[dir="ltr"] {
     justify-content: space-around;
     min-inline-size: 100cqi; /* at least as wide as the band, so the loop never shows a gap */
   }
-  .lch-ticker[data-paused] .lch-ticker-track,
   .lch-ticker[data-offscreen] .lch-ticker-track,
-  .lch-ticker:has(:focus-visible) .lch-ticker-track, /* keyboard focus only: a mouse click on play must resume */
-  .lch-ticker[data-paused]::before,
+  .lch-ticker:has(:focus-visible) .lch-ticker-track, /* keyboard focus only */
   .lch-ticker[data-offscreen]::before {
     animation-play-state: paused;
   }
@@ -273,6 +271,36 @@ html[dir="ltr"] {
     padding-block: 6px;
     white-space: nowrap;
     font-weight: 500;
+  }
+  /* Each message's icon: a gold line icon on a small dark-lacquer medallion. */
+  .lch-ticker-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    color: #f6d47c;
+    background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.14), transparent 60%), rgb(80 0 2 / 0.45);
+    box-shadow:
+      inset 0 0 0 1px rgb(246 212 124 / 0.45),
+      0 1px 2px rgb(40 0 0 / 0.35);
+  }
+  .lch-ticker-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  /* Instagram keeps its own look: the white glyph on the brand gradient. */
+  .lch-ticker-icon-ig {
+    border-radius: 8px;
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.22),
+      0 1px 3px rgb(40 0 0 / 0.4);
+  }
+  .lch-ticker-icon-ig svg {
+    width: 16px;
+    height: 16px;
   }
   /* The seasonal headline's label: a small gold seal. */
   .lch-ticker-badge {
@@ -291,34 +319,6 @@ html[dir="ltr"] {
     width: 14px;
     height: 14px;
     margin-inline: 16px 26px;
-  }
-  .lch-ticker-toggle {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    border-inline-start: 1px solid rgb(227 183 90 / 0.28);
-    color: #f6d47c;
-    cursor: pointer;
-  }
-  .lch-ticker-toggle-ring {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 999px;
-    box-shadow: inset 0 0 0 1px rgb(227 183 90 / 0.6);
-    transition:
-      background-color 0.2s ease,
-      scale 0.16s var(--ease-out);
-  }
-  .lch-ticker-toggle:active .lch-ticker-toggle-ring {
-    scale: 0.9;
-  }
-  .lch-ticker-toggle:focus-visible {
-    outline: 2px solid #f6d47c;
-    outline-offset: -5px;
-    border-radius: 10px;
   }
   .lch-ticker-fret {
     position: absolute;
@@ -431,9 +431,6 @@ html[dir="ltr"] {
   .lch-ticker:hover::before {
     animation-play-state: paused;
   }
-  .lch-ticker-toggle:hover .lch-ticker-toggle-ring {
-    background-color: rgb(255 255 255 / 0.14);
-  }
   .group:hover .lch-nudge {
     transform: translateX(-4px);
   }
@@ -501,8 +498,7 @@ html[dir="ltr"] {
     animation: none;
   }
   .lch-ticker::before,
-  .lch-ticker-copy,
-  .lch-ticker-toggle {
+  .lch-ticker-copy {
     display: none;
   }
   .lch-ticker-viewport {
@@ -531,5 +527,252 @@ html[dir="ltr"] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dashboard: a category row that just moved glows briefly. */
+@keyframes lch-row-flash {
+  from {
+    background-color: #fff3d6;
+    border-color: rgb(212 161 60 / 0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-flash] {
+    animation: none !important;
+  }
+}
+
+/* Dashboard: indeterminate progress while a product photo is read. */
+.lch-scan {
+  left: 0;
+  animation: lch-scan 1.3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+[dir="rtl"] .lch-scan {
+  animation-direction: reverse;
+}
+@keyframes lch-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+/* A field that appears after a switch is turned off. */
+.lch-reveal {
+  animation: lch-reveal 0.28s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes lch-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lch-scan {
+    animation-duration: 2.6s;
+  }
+  .lch-reveal {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------ install-as-app invitation */
+
+.lch-install {
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  justify-content: center;
+  padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.lch-install-card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--color-porcelain, #fbf6ef);
+  box-shadow:
+    0 30px 70px -20px rgb(42 23 20 / 0.45),
+    0 0 0 1px rgb(42 23 20 / 0.06);
+  pointer-events: auto;
+  animation: lch-install-in 0.55s var(--ease-sheet) both;
+}
+.lch-install[data-leaving] .lch-install-card {
+  animation: lch-install-out 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+}
+@keyframes lch-install-in {
+  from {
+    transform: translateY(calc(100% + 24px));
+  }
+}
+@keyframes lch-install-out {
+  to {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+@media (min-width: 640px) {
+  .lch-install {
+    inset-inline: auto 24px;
+    bottom: 24px;
+    padding: 0;
+  }
+  .lch-install-card {
+    width: 380px;
+    animation-name: lch-install-rise;
+  }
+  @keyframes lch-install-rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px) scale(0.97);
+    }
+  }
+}
+.lch-install-x {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 10px;
+  z-index: 2;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.15s ease;
+}
+.lch-install-x:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+
+/* The little home screen: lacquer-red wallpaper, ghost apps, our icon landing in its slot. */
+.lch-install-screen {
+  position: relative;
+  padding: 22px 26px 16px;
+  background:
+    radial-gradient(90% 120% at 20% 0%, #e3262b 0%, transparent 60%),
+    radial-gradient(120% 120% at 100% 100%, #6f0407 0%, transparent 55%),
+    #b4080d;
+}
+.lch-install-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 14px);
+  pointer-events: none;
+}
+.lch-install-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 18px;
+}
+.lch-install-ghost {
+  aspect-ratio: 1;
+  border-radius: 24%;
+  background: rgb(255 255 255 / 0.13);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  animation: lch-ghost-in 0.5s calc(0.18s + var(--i) * 0.035s) cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes lch-ghost-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.lch-install-slot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.lch-install-slot b {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  animation: lch-fade 0.4s 1.05s ease both;
+}
+.lch-install-app {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 24%;
+  box-shadow:
+    0 10px 18px -8px rgb(40 0 2 / 0.7),
+    0 0 0 1.5px rgb(255 255 255 / 0.35);
+  animation: lch-app-drop 0.75s 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.lch-install-app img {
+  width: 100%;
+  height: 100%;
+}
+/* A glint crosses the icon once it has landed. */
+.lch-install-app i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: lch-glint 0.9s 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes lch-app-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) scale(1.35);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes lch-glint {
+  to {
+    transform: translateX(120%);
+  }
+}
+@keyframes lch-fade {
+  from {
+    opacity: 0;
+  }
+}
+.lch-install-step {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+  color: #1e6fe0;
+  box-shadow: 0 0 0 1px var(--color-line, #eadbc8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lch-install-card,
+  .lch-install[data-leaving] .lch-install-card {
+    animation-name: lch-fade;
+  }
+  .lch-install[data-leaving] .lch-install-card {
+    animation-direction: reverse;
+  }
+  .lch-install-ghost,
+  .lch-install-app,
+  .lch-install-app i,
+  .lch-install-slot b {
+    animation: none;
+  }
+  .lch-install-app i {
+    display: none;
   }
 }

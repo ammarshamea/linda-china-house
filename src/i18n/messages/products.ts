@@ -70,7 +70,6 @@ const ar = {
     specs: {
       origin: "بلد المنشأ",
       originValue: "الصين",
-      weight: "الوزن",
       packaging: "التغليف",
       packagingSealed: "عبوة أصلية مختومة",
       packagingOriginal: "تغليف أصلي",
@@ -81,8 +80,7 @@ const ar = {
         decorations: "بعيداً عن الرطوبة",
       } as Record<string, string>,
     },
-    whatsappMessage: (store: string, name: string, weight: string) =>
-      `مرحباً ${store}، أود السؤال عن توفّر «${name}» (${weight}).`,
+    whatsappMessage: (store: string, name: string) => `مرحباً ${store}، أود السؤال عن توفّر «${name}».`,
   },
 };
 
@@ -148,7 +146,6 @@ const zh: Messages = {
     specs: {
       origin: "产地",
       originValue: "中国",
-      weight: "规格",
       packaging: "包装",
       packagingSealed: "原厂密封包装",
       packagingOriginal: "原装包装",
@@ -159,8 +156,7 @@ const zh: Messages = {
         decorations: "注意防潮",
       },
     },
-    whatsappMessage: (store: string, name: string, weight: string) =>
-      `您好，${store}！想咨询一下“${name}”（${weight}）现在有货吗？`,
+    whatsappMessage: (store: string, name: string) => `您好，${store}！想咨询一下“${name}”现在有货吗？`,
   },
 };
 

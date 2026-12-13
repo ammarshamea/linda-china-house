@@ -36,7 +36,9 @@ export default function HeroMotion({ children, className }: { children: React.Re
 
       if (entrance) {
         const tl = gsap.timeline({ paused: true });
-        tl.from($("badge"), { opacity: 0, y: 12, duration: DUR.component, clearProps: "opacity,transform" }, 0.05)
+        // The painted backdrop settles from a slight zoom (no fade: it is the largest paint).
+        tl.from($("backdrop"), { scale: 1.07, duration: 2.2, ease: EASE.out, clearProps: "transform" }, 0)
+          .from($("badge"), { opacity: 0, y: 12, duration: DUR.component, clearProps: "opacity,transform" }, 0.05)
           .fromTo(
             $("line"),
             { clipPath: rtl ? "inset(-25% -4% -25% 104%)" : "inset(-25% 104% -25% -4%)", y: 16 },
@@ -79,6 +81,13 @@ export default function HeroMotion({ children, className }: { children: React.Re
       function float() {
         gsap.to($("card"), { y: -7, duration: 3.2, ease: EASE.ambient, yoyo: true, repeat: -1 });
       }
+
+      // Scrolling away: the backdrop drifts down slower than the page (its top edge stays off screen).
+      gsap.to($("backdrop"), {
+        yPercent: mobile ? 6 : 10,
+        ease: EASE.scrub,
+        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
+      });
 
       // Scrolling away: the photo window sinks slightly slower than the page, the gold orbit turns.
       gsap.to($("photo-wrap"), {

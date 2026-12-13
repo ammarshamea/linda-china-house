@@ -49,7 +49,7 @@ export default async function VisitSection() {
                   aria-hidden="true"
                   className="flex size-[42px] flex-none items-center justify-center rounded-full bg-red-soft transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-110 md:size-12"
                 >
-                  <AnimatedEmoji name={k.emoji} play="once" delay={0.35 + i * 0.12} className="size-6 md:size-7" />
+                  <AnimatedEmoji name={k.emoji} delay={0.35 + i * 0.12} className="size-6 md:size-7" />
                 </span>
                 <span className="flex flex-col gap-px md:gap-0.5">
                   <span className="text-[13px] text-muted md:text-sm">{k.label}</span>
@@ -117,7 +117,7 @@ export default async function VisitSection() {
             <span className="lch-pulse-dot block size-3 rounded-full bg-red ring-4 ring-white/80" />
           </span>
           <span className="absolute bottom-4 inset-s-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 py-1.5 pe-4 ps-2 text-sm font-semibold text-ink shadow-sm transition-colors group-hover:text-red">
-            <AnimatedEmoji name="car" play="hover" size={24} />
+            <AnimatedEmoji name="car" size={24} />
             {t.directions}
             <span aria-hidden="true" className="lch-nudge inline-block rtl:rotate-180">
               →

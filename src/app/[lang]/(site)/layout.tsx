@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import InstallPrompt from "@/components/InstallPrompt";
+import { installCaptureScript } from "@/components/installCapture";
 import SiteMotion from "@/components/motion/SiteMotion";
 
 /** Public pages: store header and footer around the page. */
@@ -14,6 +16,9 @@ export default function SiteLayout({ children }: LayoutProps<"/[lang]">) {
       <Suspense fallback={null}>
         <SiteMotion />
       </Suspense>
+      {/* Holds the browser's install offer until the invitation below is ready to show it. */}
+      <script dangerouslySetInnerHTML={{ __html: installCaptureScript }} />
+      <InstallPrompt />
     </>
   );
 }

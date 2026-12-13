@@ -11,6 +11,7 @@ import { ChristmasIcons, CnyIcons } from "@/themes";
 import { themeIds, themes } from "@/themes/registry";
 import type { ThemeId } from "@/themes/types";
 import { errorText } from "./errors";
+import IntroPreviewCard from "./IntroPreviewCard";
 import { btn, Card, inputClass, Status } from "./ui";
 
 /** A small scene for each theme, so the owner sees what it looks like before choosing. */
@@ -82,6 +83,8 @@ export default function ThemeForm({ lang, initial, active }: { lang: Lang; initi
           </p>
         </div>
       </Card>
+
+      <IntroPreviewCard lang={lang} active={active} />
 
       <Card title={th.mode}>
         <div className="grid gap-3 md:grid-cols-2">

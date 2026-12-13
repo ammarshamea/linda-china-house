@@ -68,7 +68,7 @@ export default async function CategoryStrip() {
                   </span>
                   {emoji && (
                     <span className="absolute -bottom-0.5 -inset-e-0.5 grid size-8 place-items-center rounded-full bg-white shadow-[0_6px_14px_-6px_rgba(110,30,20,0.45)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:-translate-y-1 md:size-10 lg:size-12">
-                      <AnimatedEmoji name={emoji} play="once" delay={0.5 + i * 0.12} className="size-5 md:size-7 lg:size-8" />
+                      <AnimatedEmoji name={emoji} delay={0.5 + i * 0.12} className="size-5 md:size-7 lg:size-8" />
                     </span>
                   )}
                 </span>

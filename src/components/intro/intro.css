@@ -1,0 +1,760 @@
+/*
+ * Cinematic intro (src/components/intro). Pure CSS keyframes so the film runs from the first
+ * paint of the server HTML. Base styles are each element's FINAL frame; keyframes describe the
+ * way there (fill-mode both). Timings in seconds from first paint. --lci-exit / --lci-out come
+ * from INTRO_TIMING in Intro.tsx; motion/intro.ts reads the `lciOut` animation to start the page.
+ *
+ * Sizes use container query units against .lci-root, so the same film fills the screen on the
+ * home page and fits the 16:9 / 9:16 frames of the dashboard preview.
+ */
+
+@property --lci-iris {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* The page cannot scroll while the intro is on screen (from first paint, no script needed). */
+html:has(.lci-overlay) {
+  overflow: hidden;
+}
+
+.lci-root {
+  --e-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --e-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --e-in: cubic-bezier(0.55, 0, 0.9, 0.4);
+  --lci-cy: 42%;
+  --lci-s: min(54cqh, 80cqw, 520px);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+  pointer-events: auto;
+  animation: lciOut var(--lci-out) var(--lci-exit) linear forwards;
+}
+.lci-preview {
+  position: absolute;
+  z-index: 1;
+  border-radius: inherit;
+}
+@keyframes lciOut {
+  to {
+    visibility: hidden;
+  }
+}
+
+.lci-film {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.lci-scene {
+  position: absolute;
+  inset: 0;
+}
+.lci-stage {
+  position: absolute;
+  left: 50%;
+  top: var(--lci-cy);
+  width: var(--lci-s);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.lci-stage > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Only animated SVG parts get a box-centred origin: a transform-origin on an element that also
+   carries a transform attribute would move it. */
+.lci-moon-drop,
+.lci-moon-ripple,
+.lci-moon-splash circle,
+.lci-moon-sealsplash circle,
+.lci-moon-seal,
+.lci-xmas-star,
+.lci-xmas-flash,
+.lci-bulb {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ------------------------------------------------------------ shared: logo, wordmark, copy */
+
+.lci-logo path {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: var(--sw, 4);
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  fill-opacity: 1;
+  stroke-opacity: 0;
+  animation:
+    lciDraw 0.9s var(--d) cubic-bezier(0.65, 0, 0.25, 1) both,
+    lciFill 0.6s calc(var(--d) + 0.7s) ease both;
+}
+@keyframes lciDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes lciFill {
+  from {
+    fill-opacity: 0;
+    stroke-opacity: 1;
+  }
+}
+
+.lci-copy {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--lci-cy) + var(--lci-s) / 2 + clamp(16px, 3.4cqmin, 36px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.7cqmin, 16px);
+  padding-inline: 20px;
+  text-align: center;
+  animation: lciGone 0.32s calc(var(--lci-exit) - 0.32s) ease forwards;
+}
+.lci-word {
+  font-size: clamp(24px, 6.2cqmin, 58px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.lci-word-w {
+  display: inline-block;
+  margin-inline: 0.14em;
+}
+.lci-ch {
+  display: inline-block;
+  animation: lciRise 0.75s var(--d) var(--e-out) both;
+}
+@keyframes lciRise {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotate(4deg);
+    filter: blur(6px);
+  }
+}
+.lci-sub {
+  margin: 0;
+  font-size: clamp(14px, 2.5cqmin, 22px);
+  font-weight: 600;
+  line-height: 1.5;
+  animation: lciUp 0.8s 3.75s var(--e-out) both;
+}
+@keyframes lciUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes lciGone {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ============================================================ normal: Moon Gate */
+
+[data-intro="normal"] .lci-film {
+  background:
+    radial-gradient(60% 50% at 50% var(--lci-cy), #fffdf8 0%, transparent 70%),
+    radial-gradient(130% 100% at 50% 40%, #fbf6ef 0%, #f3e8d8 72%, #e9dac4 100%);
+  /* The exit is an iris: the page opens through the moon gate. The mask only exists while the
+     iris animation runs, so the film is not masked (and not composited as one) before that. */
+  animation: lciIris var(--lci-out) var(--lci-exit) cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+@keyframes lciIris {
+  from {
+    --lci-iris: calc(var(--lci-s) * 0.39);
+    mask-image: radial-gradient(circle at 50% var(--lci-cy), transparent var(--lci-iris), #000 calc(var(--lci-iris) + 1px));
+  }
+  to {
+    --lci-iris: 125cqmax;
+    mask-image: radial-gradient(circle at 50% var(--lci-cy), transparent var(--lci-iris), #000 calc(var(--lci-iris) + 1px));
+  }
+}
+.lci-moon .lci-stage {
+  animation:
+    lciThud 0.32s 2.97s ease-out both,
+    lciThrough var(--lci-out) var(--lci-exit) cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+@keyframes lciThud {
+  30% {
+    transform: translate(0.4%, 0.6%);
+  }
+  60% {
+    transform: translate(-0.3%, -0.2%);
+  }
+}
+@keyframes lciThrough {
+  to {
+    transform: scale(7);
+  }
+}
+
+.lci-root .lci-moon-drop {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: lciDrop 0.6s 0.1s var(--e-in) both;
+}
+@keyframes lciDrop {
+  0% {
+    opacity: 1;
+    transform: translateY(-640px) scale(0.8, 1.5);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(0) scale(0.85, 1.4);
+  }
+  90% {
+    opacity: 1;
+    transform: scale(1.7, 0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2, 0.2);
+  }
+}
+.lci-moon-ripple {
+  opacity: 0;
+  animation: lciRipple 0.9s 0.58s var(--e-out) both;
+}
+@keyframes lciRipple {
+  from {
+    opacity: 0.5;
+    transform: scale(0.15);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.lci-moon-splash circle,
+.lci-moon-sealsplash circle {
+  animation: lciSpray 0.55s 0.58s var(--e-out) both;
+}
+.lci-moon-sealsplash circle {
+  animation-delay: 2.97s;
+}
+@keyframes lciSpray {
+  from {
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+  }
+}
+.lci-moon-reveal {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: lciBrush 1.2s 0.62s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+@keyframes lciBrush {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.lci-moon-mark {
+  animation: lciGone 0.3s calc(var(--lci-exit) - 0.3s) ease forwards;
+}
+.lci-moon-seal {
+  animation:
+    lciStamp 0.42s 2.72s cubic-bezier(0.5, 0, 0.75, 0) both,
+    lciGone 0.3s calc(var(--lci-exit) - 0.3s) ease forwards;
+}
+@keyframes lciStamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.3) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+.lci-rule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #9e0a0d;
+  font-size: clamp(14px, 2.3cqmin, 18px);
+}
+.lci-rule span {
+  display: block;
+  width: clamp(36px, 10cqmin, 96px);
+  height: 1.5px;
+  background: #b8862f;
+  animation: lciRule 0.9s 3.55s var(--e-out) both;
+}
+.lci-rule b {
+  font-weight: 700;
+  animation: lciUp 0.7s 3.6s var(--e-out) both;
+}
+@keyframes lciRule {
+  from {
+    transform: scaleX(0);
+  }
+}
+.lci-moon-copy .lci-sub {
+  color: #5a4540;
+}
+
+/* ============================================================ christmas: Starlight */
+
+[data-intro="christmas"] .lci-film {
+  background:
+    radial-gradient(55% 45% at 50% calc(var(--lci-cy) + 6%), rgb(255 214 120 / 0.1) 0%, transparent 70%),
+    radial-gradient(140% 95% at 50% 0%, #173450 0%, #0d2133 52%, #07121c 100%);
+  transform-origin: 50% calc(var(--lci-cy) + var(--lci-s) * 0.116);
+  animation: lciFly var(--lci-out) var(--lci-exit) cubic-bezier(0.55, 0, 0.25, 1) forwards;
+}
+/* Exit: the camera flies into the bauble and out into the shop. */
+@keyframes lciFly {
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.7);
+  }
+}
+.lci-xmas-stars i {
+  position: absolute;
+  width: calc(1.4px + var(--s) * 1.8px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff6dc;
+  opacity: calc(0.3 + var(--s) * 0.6);
+  animation: lciTwinkle 2.6s calc(var(--p) * -2.6s) ease-in-out infinite alternate;
+}
+@keyframes lciTwinkle {
+  to {
+    opacity: 0.12;
+  }
+}
+.lci-xmas-hill {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: 15cqh;
+}
+.lci-xmas-snow i {
+  position: absolute;
+  top: -3%;
+  width: calc(2px + var(--s) * 5px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  opacity: calc(0.45 + var(--s) * 0.5);
+  animation: lciSnow calc(9s - var(--s) * 4s) calc(var(--p) * -9s) linear infinite;
+}
+@keyframes lciSnow {
+  to {
+    transform: translate3d(calc(var(--x) * 46px), 108cqh, 0);
+  }
+}
+.lci-xmas-star {
+  animation: lciShoot 0.62s 0.18s cubic-bezier(0.12, 0.7, 0.3, 1) both;
+}
+@keyframes lciShoot {
+  from {
+    transform: translate(820px, -520px) scale(0.55);
+  }
+}
+.lci-xmas-trail {
+  opacity: 0;
+  animation: lciTrail 0.95s 0.18s ease both;
+}
+@keyframes lciTrail {
+  0%,
+  55% {
+    opacity: 1;
+  }
+}
+.lci-xmas-flash {
+  opacity: 0;
+  animation: lciFlash 0.9s 0.78s var(--e-out) both;
+}
+@keyframes lciFlash {
+  from {
+    opacity: 0.95;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+.lci-xmas-aura {
+  animation: lciFadeIn 1.4s 1s ease both;
+}
+@keyframes lciFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+.lci-xmas-strand {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: lciDraw 1.5s 0.85s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.lci-bulb {
+  animation: lciPop 0.36s var(--d) var(--e-out) both;
+}
+.lci-bulb-front {
+  animation:
+    lciPop 0.36s var(--d) var(--e-out) both,
+    lciGlint 1.9s calc(var(--d) + 0.5s + var(--p)) ease-in-out infinite alternate;
+}
+@keyframes lciPop {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+@keyframes lciGlint {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.62;
+  }
+}
+.lci-stage svg .lci-xmas-bauble {
+  transform-box: view-box;
+  transform-origin: 500px 300px;
+  animation: lciSwing 1.5s 2s both;
+}
+@keyframes lciSwing {
+  0% {
+    transform: translateY(-780px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.4);
+  }
+  40% {
+    transform: translateY(14px) rotate(6deg);
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    transform: translateY(-4px) rotate(-4deg);
+    animation-timing-function: ease-in-out;
+  }
+  78% {
+    transform: rotate(2deg);
+    animation-timing-function: ease-in-out;
+  }
+  91% {
+    transform: rotate(-0.8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.lci-xmas-copy .lci-sub {
+  color: #e6edf3;
+}
+.lci-xmas-copy .lci-sub b {
+  color: #f6d47c;
+  font-weight: 700;
+}
+.lci-xmas-copy .lci-word {
+  text-shadow: 0 0 24px rgb(246 212 124 / 0.35);
+}
+
+/* ============================================================ cny: Firecracker Night */
+
+.lci-cny-strips {
+  position: absolute;
+  inset: 0;
+}
+.lci-cny-strips i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--i) * 10%);
+  width: 10.4%;
+  background:
+    radial-gradient(70% 55% at 50% var(--lci-cy), #e01a22 0%, transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, #b8101a 0%, #8f0b12 60%, #520709 100%);
+  background-size: 1000% 100%;
+  background-position: calc(var(--i) * 11.111%) 0;
+  animation:
+    lciSeam 0.3s calc(var(--lci-exit) - 0.1s) ease both,
+    lciTear 0.8s calc(var(--lci-exit) + 0.15s + var(--o) * 50ms) cubic-bezier(0.55, 0, 0.8, 0.3) forwards;
+}
+@keyframes lciSeam {
+  to {
+    box-shadow:
+      inset 1.5px 0 rgb(242 191 79 / 0.7),
+      inset -1.5px 0 rgb(242 191 79 / 0.7);
+  }
+}
+@keyframes lciTear {
+  to {
+    transform: translateY(112cqh) rotate(calc((var(--i) - 4.5) * 1.6deg));
+  }
+}
+.lci-cny {
+  animation: lciSink 0.42s var(--lci-exit) var(--e-in) forwards;
+}
+@keyframes lciSink {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.lci-cny-firework {
+  position: absolute;
+  width: calc(var(--size) * 1cqmin);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.lci-cny-firework svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.lci-cny-rocket {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 14cqh;
+  margin-left: -1.5px;
+  border-radius: 3px;
+  background: linear-gradient(#fff1c2, rgb(255 210 122 / 0));
+  opacity: 0;
+  animation: lciRocket 0.6s calc(var(--t) - 0.6s) cubic-bezier(0.2, 0.6, 0.35, 1) both;
+}
+@keyframes lciRocket {
+  from {
+    opacity: 1;
+    transform: translateY(72cqh);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+.lci-ray {
+  stroke-dasharray: 0.3 1.4;
+  stroke-dashoffset: -1.1;
+  animation: lciRay 1.15s calc(var(--t) + var(--l)) cubic-bezier(0.1, 0.75, 0.3, 1) both;
+}
+@keyframes lciRay {
+  from {
+    stroke-dashoffset: 0.3;
+  }
+}
+.lci-spark {
+  opacity: 0;
+  animation: lciSpark 1.3s calc(var(--t) + var(--l) + 0.42s) ease-out both;
+}
+@keyframes lciSpark {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.lci-cny-string {
+  position: absolute;
+  top: 0;
+  width: clamp(30px, 7cqmin, 68px);
+  inset-inline-start: 5%;
+  animation: lciHang 0.95s 2.1s both;
+}
+.lci-cny-string-end {
+  inset-inline-start: auto;
+  inset-inline-end: 5%;
+  animation-delay: 2.22s;
+}
+.lci-cny-string svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: lciJitter 0.65s 2.95s ease-in-out both;
+}
+.lci-cny-string-end svg {
+  animation-delay: 3.05s;
+}
+@keyframes lciHang {
+  0% {
+    transform: translateY(-110%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  62% {
+    transform: translateY(3%);
+    animation-timing-function: ease-in-out;
+  }
+  82% {
+    transform: translateY(-1%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lciJitter {
+  15% {
+    transform: rotate(3.5deg);
+  }
+  35% {
+    transform: rotate(-3deg);
+  }
+  55% {
+    transform: rotate(2deg);
+  }
+  75% {
+    transform: rotate(-1deg);
+  }
+}
+.lci-cny-sparks {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+}
+.lci-cny-sparks i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow: 0 0 6px #ffb84d;
+  opacity: 0;
+  animation: lciCrackle 0.7s calc(3s + var(--d)) var(--e-out) both;
+}
+.lci-cny-string-end .lci-cny-sparks i {
+  animation-delay: calc(3.1s + var(--d));
+}
+@keyframes lciCrackle {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.lci-cny-disc {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+  animation: lciDiscIn 0.9s 1.3s var(--e-out) both;
+}
+@keyframes lciDiscIn {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-24deg);
+  }
+}
+.lci-cny-half {
+  position: absolute;
+  inset: 0;
+}
+.lci-cny-half > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lci-cny-top {
+  clip-path: inset(-2% -2% 50% -2%);
+}
+/* Folded paper: the lower half starts flipped up over the upper half, then unfolds. */
+.lci-cny-bottom {
+  clip-path: inset(50% -2% -2% -2%);
+  transform-origin: 50% 50%;
+  animation: lciUnfold 0.85s 1.95s cubic-bezier(0.5, 0, 0.15, 1) both;
+}
+@keyframes lciUnfold {
+  from {
+    transform: rotateX(180deg);
+  }
+}
+.lci-cny-crease {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  clip-path: inset(50% 0 0 0);
+  background: linear-gradient(rgb(40 0 0 / 0.6), transparent 42%);
+  opacity: 0;
+  animation: lciCrease 0.85s 1.95s ease-in both;
+}
+@keyframes lciCrease {
+  from {
+    opacity: 1;
+  }
+}
+.lci-cny-shine {
+  position: absolute;
+  inset: 3%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.lci-cny-shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 34%, rgb(255 236 180 / 0.5) 50%, transparent 66%);
+  transform: translateX(130%);
+  animation: lciShine 1s 3.2s var(--e-io) both;
+}
+@keyframes lciShine {
+  from {
+    transform: translateX(-130%);
+  }
+}
+.lci-cny-copy .lci-sub {
+  color: #fbe9d0;
+}
+.lci-cny-copy .lci-sub b {
+  color: #f6d47c;
+  font-weight: 700;
+}
+.lci-cny-copy .lci-word {
+  text-shadow: 0 2px 18px rgb(60 0 0 / 0.45);
+}
+
+/* ============================================================ reduced motion */
+
+/* No travel, no flashes: the finished frame of each film fades in, rests, and fades out. */
+@media (prefers-reduced-motion: reduce) {
+  .lci-root {
+    --lci-exit: 1.9s !important;
+    --lci-out: 0.5s !important;
+  }
+  .lci-root *,
+  .lci-root *::before {
+    animation: none !important;
+  }
+  .lci-root .lci-film {
+    animation:
+      lciFadeIn 0.45s ease both,
+      lciGone 0.5s 1.9s ease forwards !important;
+  }
+}

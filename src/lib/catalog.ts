@@ -130,7 +130,6 @@ export type Product = {
   categoryId: number;
   categoryName: string;
   price: number;
-  weight: string;
   origin: string;
   desc: string;
   image: string; // main picture URL
@@ -165,7 +164,6 @@ export function makeCatalog(lang: Lang, data: StoreData) {
         categoryId: p.category_id,
         categoryName: nameOf.get(p.category_id)!,
         price: p.price,
-        weight: lang === "ar" ? p.weight_ar : p.weight_zh,
         origin: lang === "ar" ? p.origin_ar : p.origin_zh,
         desc: lang === "ar" ? p.desc_ar : p.desc_zh,
         image: images[0],

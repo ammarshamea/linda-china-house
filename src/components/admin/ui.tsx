@@ -1,5 +1,4 @@
 // Small building blocks shared by the dashboard forms.
-import type { Lang } from "@/i18n/config";
 
 export const inputClass =
   "w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-red focus:ring-2 focus:ring-red/15 disabled:opacity-60";
@@ -56,63 +55,6 @@ export function Field({
       {children}
       {error ? <p className="text-[13px] font-semibold text-red-deep">{error}</p> : hint && <p className="text-[13px] leading-5 text-muted">{hint}</p>}
     </div>
-  );
-}
-
-/** Two inputs for one value, Arabic (right to left) and Chinese (left to right). */
-export function BilingualInput({
-  id,
-  label,
-  value,
-  onChange,
-  labels,
-  multiline = false,
-  error,
-  placeholder,
-  required = false,
-}: {
-  id: string;
-  label: string;
-  value: { ar: string; zh: string };
-  onChange: (v: { ar: string; zh: string }) => void;
-  labels: { arabic: string; chinese: string };
-  multiline?: boolean;
-  error?: { ar?: string; zh?: string };
-  placeholder?: { ar?: string; zh?: string };
-  required?: boolean;
-}) {
-  const one = (l: Lang) => {
-    const common = {
-      id: `${id}-${l}`,
-      value: value[l],
-      dir: l === "ar" ? "rtl" : "ltr",
-      lang: l === "ar" ? "ar" : "zh-CN",
-      placeholder: placeholder?.[l],
-      required,
-      "aria-invalid": error?.[l] ? true : undefined,
-      className: `${inputClass} ${multiline ? "min-h-28 resize-y leading-7" : ""}`,
-    } as const;
-    return multiline ? (
-      <textarea {...common} onChange={(e) => onChange({ ...value, [l]: e.target.value })} />
-    ) : (
-      <input {...common} onChange={(e) => onChange({ ...value, [l]: e.target.value })} />
-    );
-  };
-  return (
-    <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-sm font-semibold text-ink">{label}</legend>
-      <div className="grid gap-3 md:grid-cols-2">
-        {(["ar", "zh"] as const).map((l) => (
-          <div key={l} className="flex flex-col gap-1">
-            <label htmlFor={`${id}-${l}`} className="text-xs font-semibold text-muted">
-              {l === "ar" ? labels.arabic : labels.chinese}
-            </label>
-            {one(l)}
-            {error?.[l] && <p className="text-[13px] font-semibold text-red-deep">{error[l]}</p>}
-          </div>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 

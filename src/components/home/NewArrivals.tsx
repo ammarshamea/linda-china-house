@@ -28,7 +28,7 @@ export default async function NewArrivals() {
             <span className="flex items-center gap-2 text-[13px] font-semibold text-red md:text-[15px]">
               <span data-r="rule" aria-hidden="true" className="block h-[1.5px] w-6 bg-gold md:w-9" />
               <span data-r="eyebrow" className="inline-flex items-center gap-1.5">
-                <AnimatedEmoji name="sparkles" play="once" delay={0.3} className="size-5 md:size-6" />
+                <AnimatedEmoji name="sparkles" delay={0.3} className="size-5 md:size-6" />
                 <Eyebrow {...t.eyebrow} />
               </span>
             </span>
@@ -38,7 +38,7 @@ export default async function NewArrivals() {
                 {/* Inside the title's line so it stays beside the last word when the title wraps */}
                 <span data-r="emoji" className="relative ms-2.5 inline-flex align-middle">
                   <span aria-hidden="true" className="lch-glow absolute -inset-2 rounded-full bg-[radial-gradient(closest-side,rgba(255,150,60,0.45),transparent)]" />
-                  <AnimatedEmoji name="fire" play="loop" className="relative size-9 md:size-12" />
+                  <AnimatedEmoji name="fire" className="relative size-9 md:size-12" />
                 </span>
               </span>
             </h2>

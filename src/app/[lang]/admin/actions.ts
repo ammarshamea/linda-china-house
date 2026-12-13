@@ -193,6 +193,24 @@ export async function saveCategory(input: CategoryInput): Promise<ActionResult> 
   return { ok: true, id };
 }
 
+/** Saves the order of the categories: `ids` lists every category, first shown first. */
+export async function reorderCategories(ids: number[]): Promise<ActionResult> {
+  const supabase = await adminClientOrNull();
+  if (!supabase) return fail("notAllowed");
+  const order = [...new Set((Array.isArray(ids) ? ids : []).map((v) => int(v, 1)).filter(Boolean))].slice(0, 500);
+  if (order.length === 0) return fail("required");
+  const { data: current, error: readError } = await supabase.from("categories").select("id, sort");
+  if (readError) return fail("error");
+  const known = new Map((current ?? []).map((c) => [c.id as number, c.sort as number]));
+  // Categories the list did not include (added meanwhile in another tab) keep their place after these.
+  const full = [...order.filter((id) => known.has(id)), ...[...known.keys()].filter((id) => !order.includes(id))];
+  const changes = full.map((id, i) => ({ id, sort: (i + 1) * 10 })).filter((c) => known.get(c.id) !== c.sort);
+  const results = await Promise.all(changes.map((c) => supabase.from("categories").update({ sort: c.sort }).eq("id", c.id)));
+  if (results.some((r) => r.error)) return fail("error");
+  refresh();
+  return { ok: true };
+}
+
 /** Deletes a category. If it still has products, `moveTo` must name the category that receives them. */
 export async function deleteCategory(id: number, moveTo: number | null): Promise<ActionResult> {
   const supabase = await adminClientOrNull();

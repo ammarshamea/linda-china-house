@@ -87,7 +87,7 @@ export default async function AboutPage() {
             <div data-reveal="heading" className="flex flex-col gap-4 md:gap-5">
               <span className="flex items-center gap-2.5">
                 <span data-r="emoji" className="inline-flex">
-                  <AnimatedEmoji name="cherryBlossom" play="once" delay={0.45} className="size-7 md:size-9" />
+                  <AnimatedEmoji name="cherryBlossom" delay={0.45} className="size-7 md:size-9" />
                 </span>
                 <span data-r="eyebrow">
                   <Eyebrow light>{t.fu.tag}</Eyebrow>

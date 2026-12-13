@@ -131,7 +131,7 @@ export default function ProductBrowser() {
                     on ? "border-red bg-red text-white" : "border-line-strong bg-white text-ink hover:border-red hover:text-red"
                   }`}
                 >
-                  {emoji && <AnimatedEmoji name={emoji} play="hover" size={20} />}
+                  {emoji && <AnimatedEmoji name={emoji} size={20} />}
                   {c.label}
                   <span className="text-xs font-medium opacity-80">{c.count}</span>
                 </button>

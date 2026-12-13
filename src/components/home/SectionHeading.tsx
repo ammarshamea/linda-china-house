@@ -1,4 +1,4 @@
-import AnimatedEmoji, { type EmojiPlay } from "@/components/motion/AnimatedEmoji";
+import AnimatedEmoji from "@/components/motion/AnimatedEmoji";
 import type { EmojiName } from "@/components/motion/emoji";
 
 type Props = {
@@ -7,11 +7,10 @@ type Props = {
   id?: string;
   /** Animated emoji that belongs to the title (sits at its end and is stamped on with it). */
   emoji?: EmojiName;
-  emojiPlay?: EmojiPlay;
 };
 
 /** Section heading. Its parts carry data-r hooks for the "heading" entrance in components/motion/SiteMotion. */
-export default function SectionHeading({ eyebrow, children, id, emoji, emojiPlay = "once" }: Props) {
+export default function SectionHeading({ eyebrow, children, id, emoji }: Props) {
   return (
     <div data-reveal="heading" className="flex flex-col gap-1 md:gap-2">
       <span className="flex items-center gap-2.5">
@@ -26,7 +25,7 @@ export default function SectionHeading({ eyebrow, children, id, emoji, emojiPlay
           {/* Inside the title's line so it stays beside the last word when the title wraps */}
           {emoji && (
             <span data-r="emoji" className="ms-3 inline-flex align-middle">
-              <AnimatedEmoji name={emoji} play={emojiPlay} delay={0.55} className="size-9 md:size-12" />
+              <AnimatedEmoji name={emoji} delay={0.55} className="size-9 md:size-12" />
             </span>
           )}
         </span>

@@ -49,7 +49,7 @@ export default function PageHero({ lang, title, crumb, intro, emoji }: Props) {
           <span className="lch-enter-line inline-block">{title}</span>
           {emoji && (
             <span className="lch-enter-stamp inline-flex [--d:0.5s]">
-              <AnimatedEmoji name={emoji} play="once" delay={0.6} className="size-10 md:size-14" />
+              <AnimatedEmoji name={emoji} delay={0.6} className="size-10 md:size-14" />
             </span>
           )}
         </h1>

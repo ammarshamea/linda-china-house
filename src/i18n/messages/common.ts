@@ -2,6 +2,19 @@
 // Each area of the site has its own file in this folder with the same { ar, zh } shape.
 
 const ar = {
+  install: {
+    title: "بيت ليندا على شاشتك الرئيسية",
+    text: "ثبّت المتجر كتطبيق: يفتح بلمسة واحدة، بملء الشاشة وأسرع، ودون تحميل من متجر التطبيقات.",
+    install: "تثبيت التطبيق",
+    later: "ليس الآن",
+    close: "إغلاق",
+    appName: "Linda China",
+    installed: "تم التثبيت. ستجده على شاشتك الرئيسية.",
+    iosTitle: "أضفه في خطوتين",
+    iosShare: "اضغط زر المشاركة في أسفل المتصفح",
+    iosAdd: "اختر «إضافة إلى الشاشة الرئيسية»",
+    gotIt: "فهمت",
+  },
   meta: {
     title: "سناك ومنتجات صينية أصلية",
   },
@@ -9,8 +22,6 @@ const ar = {
   // hours, Instagram and the category names come from the store settings and catalog.
   ticker: {
     label: "إعلانات المتجر",
-    pause: "إيقاف شريط الإعلانات مؤقتاً",
-    play: "تشغيل شريط الإعلانات",
     welcome: "أهلاً بكم في",
     authentic: "سناك ومنتجات صينية أصلية،",
     authenticMore: "مستوردة بتغليفها الأصلي",
@@ -63,13 +74,24 @@ const ar = {
 type Messages = typeof ar;
 
 const zh: Messages = {
+  install: {
+    title: "把琳达的中国之家放到主屏幕",
+    text: "将商店安装为应用：一键打开，全屏更流畅，无需去应用商店下载。",
+    install: "安装应用",
+    later: "以后再说",
+    close: "关闭",
+    appName: "Linda China",
+    installed: "安装完成，您可以在主屏幕上找到它。",
+    iosTitle: "两步添加",
+    iosShare: "点击浏览器底部的分享按钮",
+    iosAdd: "选择“添加到主屏幕”",
+    gotIt: "知道了",
+  },
   meta: {
     title: "正宗中国零食与特产",
   },
   ticker: {
     label: "店铺公告",
-    pause: "暂停滚动公告",
-    play: "继续滚动公告",
     welcome: "欢迎光临",
     authentic: "正宗中国零食与特产，",
     authenticMore: "原装进口，原厂包装",

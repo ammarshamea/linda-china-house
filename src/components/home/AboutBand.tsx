@@ -30,7 +30,7 @@ export default async function AboutBand() {
           <div data-reveal="heading" className="flex flex-col gap-4 lg:gap-[22px]">
             <span className="flex items-center gap-2.5">
               <span data-r="emoji" className="inline-flex">
-                <AnimatedEmoji name="cherryBlossom" play="once" delay={0.45} className="size-7 md:size-9" />
+                <AnimatedEmoji name="cherryBlossom" delay={0.45} className="size-7 md:size-9" />
               </span>
               <span data-r="eyebrow" className="text-[13px] font-semibold text-[#F6D9A8] md:text-[15px]">
                 <Eyebrow {...t.eyebrow} />

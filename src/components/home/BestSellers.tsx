@@ -41,7 +41,7 @@ export default async function BestSellers() {
                 />
                 {i === 0 && (
                   <span className="absolute start-2 top-2 grid size-9 place-items-center rounded-full bg-white/95 shadow-sm md:start-3.5 md:top-3.5 md:size-12">
-                    <AnimatedEmoji name="goldMedal" play="once" delay={0.9} className="size-6 md:size-8" />
+                    <AnimatedEmoji name="goldMedal" delay={0.9} className="size-6 md:size-8" />
                   </span>
                 )}
               </span>

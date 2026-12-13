@@ -1,4 +1,4 @@
-// The home page opens behind the logo intro (components/home/Intro). Entrances on that page wait
+// The home page opens behind the logo intro (components/intro/Intro). Entrances on that page wait
 // until the intro starts fading, so the page builds itself up as the intro leaves.
 
 const OVERLAY = ".lci-overlay";
