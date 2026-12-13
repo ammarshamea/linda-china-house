@@ -67,7 +67,7 @@ export default function CameraAddButton({ lang }: { lang: Lang }) {
       <CameraInput label={busy ? t.uploading : t.add} busy={busy} onFile={take} className={btn.secondary} />
       {error && (
         <span role="alert" className="text-[13px] font-semibold text-red-deep">
-          {t.errors.upload}
+          {t.uploadError}
         </span>
       )}
     </span>

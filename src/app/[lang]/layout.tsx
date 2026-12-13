@@ -4,7 +4,7 @@ import { LangProvider } from "@/i18n/client";
 import { basePath, dir, htmlLang, locales } from "@/i18n/config";
 import { getCatalog, getLang } from "@/i18n/server";
 import { getActiveTheme, getStoreData } from "@/lib/db";
-import { INDEXABLE, SITE_URL } from "@/lib/seo/site";
+import { GOOGLE_VERIFICATION, INDEXABLE, SITE_URL } from "@/lib/seo/site";
 import { seo } from "@/i18n/messages/seo";
 import "../globals.css";
 
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = seo[lang].home;
   // Shared defaults. Every public page adds its own title, description, canonical link, hreflang
   // and link preview through pageMeta (lib/seo/site); the dashboard gets none and stays noindex.
-  const google = process.env.GOOGLE_SITE_VERIFICATION;
+  const google = GOOGLE_VERIFICATION;
   const bing = process.env.BING_SITE_VERIFICATION;
   return {
     metadataBase: new URL(SITE_URL),

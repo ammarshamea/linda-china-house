@@ -69,3 +69,6 @@ export function pageMeta({ lang, path = "/", title, description, absoluteTitle, 
     twitter: { card: "summary_large_image", title: social, description: desc, images: images.map((i) => i.url) },
   };
 }
+
+/** Google Search Console ownership code (public: it is printed in every page). An environment variable can replace it. */
+export const GOOGLE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || "ozHKezc5qopChbzW1KrUp6bfUNMoGcR73t2Nz-5nbis";

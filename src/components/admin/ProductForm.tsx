@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { deleteProduct, saveProduct } from "@/app/[lang]/admin/actions";
-import { identifyProduct, type IdentifyResult } from "@/app/[lang]/admin/identify-action";
 import type { Lang } from "@/i18n/config";
 import { admin } from "@/i18n/messages/admin";
 import type { ProductInput } from "@/lib/admin/types";
@@ -22,28 +21,7 @@ type Props = { lang: Lang; product: ProductRow | null; categories: CategoryRow[]
 const CHINA = { ar: "الصين", zh: "中国" };
 const isChina = (ar: string, zh: string) => [ar.trim(), zh.trim()].every((v) => !v || v === CHINA.ar || v === CHINA.zh);
 
-type Ai = { state: "idle" | "uploading" | "reading" | "done" } | { state: "error"; error: string };
-
-/** The fields a photo fills in. Price stays with the owner. */
-function fromGuess(res: IdentifyResult) {
-  if (!res.ok) return null;
-  const g = res.product;
-  const china = g.made_in_china || !g.origin_ar;
-  return {
-    china,
-    fields: {
-      name_ar: g.name_ar,
-      name_zh: g.name_zh,
-      desc_ar: g.desc_ar,
-      desc_zh: g.desc_zh,
-      category_id: g.category_id,
-      origin_ar: china ? CHINA.ar : g.origin_ar,
-      origin_zh: china ? CHINA.zh : g.origin_zh,
-      // The flavour printed on the pack becomes the first one in the list.
-      flavors: g.flavor_ar || g.flavor_zh ? [{ ar: g.flavor_ar, zh: g.flavor_zh, color: "#C8070A" }] : [],
-    } satisfies Partial<ProductInput>,
-  };
-}
+type Photo = "idle" | "uploading" | "done" | "error";
 
 const empty = (categoryId: number, sort: number): ProductInput => ({
   slug: "",
@@ -81,7 +59,7 @@ export default function ProductForm({ lang, product, categories, nextSort, photo
     return photo ? { ...fresh, images: [photo] } : fresh;
   });
   const [china, setChina] = useState(() => isChina(form.origin_ar, form.origin_zh));
-  const [ai, setAi] = useState<Ai>({ state: photo ? "reading" : "idle" });
+  const [shot, setShot] = useState<Photo>(photo ? "done" : "idle");
   const [error, setError] = useState<{ code: string; field?: string } | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
@@ -91,48 +69,17 @@ export default function ProductForm({ lang, product, categories, nextSort, photo
   };
   const fieldError = (field: string) => (error?.field === field ? errorText(t, error.code) : undefined);
 
-  /** Puts what the photo told us into the form, then hands the owner the one field left: price. */
-  function applyGuess(res: IdentifyResult) {
-    const guess = fromGuess(res);
-    if (!guess) {
-      setAi({ state: "error", error: res.ok ? "identifyFailed" : res.error });
-      return;
-    }
-    setForm((f) => ({ ...f, ...guess.fields }));
-    setChina(guess.china);
-    setAi({ state: "done" });
-    setSaved(false);
-    requestAnimationFrame(() => document.getElementById("f-price")?.focus());
-  }
-
-  // Arrived from "Add with camera": the photo is uploaded already, read it once.
-  useEffect(() => {
-    if (!photo) return;
-    let live = true;
-    identifyProduct({ path: photo }).then(
-      (res) => live && applyGuess(res),
-      () => live && setAi({ state: "error", error: "identifyFailed" }),
-    );
-    return () => {
-      live = false;
-    };
-  }, [photo]);
-
+  /** Adds a photo taken with the camera as the product's first picture; the fields are filled in by hand. */
   async function takePhoto(file: File) {
-    setAi({ state: "uploading" });
-    let path: string;
+    setShot("uploading");
     try {
-      path = await uploadImage(file, "products");
+      const path = await uploadImage(file, "products");
+      setForm((f) => ({ ...f, images: [path, ...f.images] }));
+      setShot("done");
+      setSaved(false);
+      requestAnimationFrame(() => document.getElementById(`f-name-${lang}`)?.focus());
     } catch {
-      setAi({ state: "error", error: "upload" });
-      return;
-    }
-    setForm((f) => ({ ...f, images: [path, ...f.images] }));
-    setAi({ state: "reading" });
-    try {
-      applyGuess(await identifyProduct({ path }));
-    } catch {
-      setAi({ state: "error", error: "identifyFailed" });
+      setShot("error");
     }
   }
 
@@ -184,27 +131,23 @@ export default function ProductForm({ lang, product, categories, nextSort, photo
               <p className="text-sm leading-6 text-white/75">{cam.text}</p>
             </div>
             <CameraInput
-              label={ai.state === "idle" ? cam.take : cam.retake}
-              busy={ai.state === "uploading" || ai.state === "reading"}
+              label={shot === "idle" ? cam.take : cam.retake}
+              busy={shot === "uploading"}
               onFile={takePhoto}
               className={`${btn.primary} w-full sm:w-auto`}
             />
           </div>
           <div aria-live="polite" className="empty:hidden">
-            {(ai.state === "uploading" || ai.state === "reading") && (
+            {shot === "uploading" && (
               <div className="mt-5 flex flex-col gap-2">
-                <span className="text-sm font-semibold text-white/90">{ai.state === "uploading" ? cam.uploading : cam.reading}</span>
+                <span className="text-sm font-semibold text-white/90">{cam.uploading}</span>
                 <span className="relative block h-1 overflow-hidden rounded-full bg-white/15">
                   <span className="lch-scan absolute inset-y-0 w-1/3 rounded-full bg-linear-to-r from-transparent via-[#F6D47C] to-transparent" />
                 </span>
               </div>
             )}
-            {ai.state === "done" && <p className="mt-4 rounded-xl bg-[#1F8A4C]/25 px-3.5 py-2 text-sm font-semibold text-[#CFF3DC]">{cam.done}</p>}
-            {ai.state === "error" && (
-              <p className="mt-4 rounded-xl bg-white/10 px-3.5 py-2 text-sm font-semibold text-[#FFD0C8]">
-                {cam.errors[ai.error as keyof typeof cam.errors] ?? cam.errors.identifyFailed}
-              </p>
-            )}
+            {shot === "done" && <p className="mt-4 rounded-xl bg-[#1F8A4C]/25 px-3.5 py-2 text-sm font-semibold text-[#CFF3DC]">{cam.done}</p>}
+            {shot === "error" && <p className="mt-4 rounded-xl bg-white/10 px-3.5 py-2 text-sm font-semibold text-[#FFD0C8]">{cam.uploadError}</p>}
           </div>
         </section>
       )}
