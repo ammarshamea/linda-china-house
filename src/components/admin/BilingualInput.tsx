@@ -50,7 +50,7 @@ export function BilingualInput({
     setUndo(null);
     setBusy(from);
     start(async () => {
-      const res = await translateField({ text: source, from, field: label });
+      const res = await translateField({ text: source, from });
       setBusy(null);
       if (!res.ok) return setFailed({ target: to, error: res.error });
       setUndo({ target: to, text: value[to] });
@@ -69,6 +69,10 @@ export function BilingualInput({
       readOnly: busy === other(l),
       "aria-busy": busy === other(l) ? true : undefined,
       "aria-invalid": error?.[l] ? true : undefined,
+      // Instant translation: leaving a filled field fills the other language when it is still empty.
+      onBlur: () => {
+        if (value[l].trim() && !value[other(l)].trim()) translate(l);
+      },
       className: `${inputClass} ${multiline ? "min-h-28 resize-y leading-7" : ""} ${busy === other(l) ? "animate-pulse bg-porcelain" : ""}`,
     } as const;
     const set = (text: string) => {

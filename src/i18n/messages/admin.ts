@@ -62,7 +62,6 @@ const ar = {
     emptyHint: "اكتب النص أولاً",
     errors: {
       notAllowed: "انتهت الجلسة، سجّل الدخول من جديد.",
-      noKey: "الترجمة غير مفعّلة بعد: أضف مفتاح ANTHROPIC_API_KEY في إعدادات الاستضافة.",
       tooLong: "النص أطول من أن يُترجم دفعة واحدة.",
       busy: "خدمة الترجمة مشغولة الآن، حاول بعد لحظات.",
       translateFailed: "تعذّرت الترجمة، حاول مرة أخرى.",
@@ -370,7 +369,6 @@ const zh: Messages = {
     emptyHint: "请先输入文字",
     errors: {
       notAllowed: "登录已过期，请重新登录。",
-      noKey: "翻译尚未启用：请在托管设置中添加 ANTHROPIC_API_KEY。",
       tooLong: "文字太长，无法一次翻译。",
       busy: "翻译服务繁忙，请稍后再试。",
       translateFailed: "翻译失败，请重试。",
