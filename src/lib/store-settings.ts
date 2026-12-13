@@ -33,6 +33,8 @@ export type StoreSettings = {
 };
 
 export const STORE_TIME_ZONE = "Asia/Damascus";
+/** The shop's exact spot (Bab Touma Square, Damascus), from the owner's Google Maps pin. Map links and the embedded map use it. */
+export const STORE_LOCATION = { lat: 33.5145836, lng: 36.3156255 };
 export const COUNTRY_CODE = "963";
 
 const day = (open: string, close: string): DayHours => ({ closed: false, open, close });
@@ -41,9 +43,9 @@ export const defaultSettings: StoreSettings = {
   phone: "011 234 5678",
   whatsapp: "0912 345 678",
   instagram: "linda.chinahouse",
-  address: { ar: "شارع الياسمين 24، حي الروضة", zh: "茉莉花街24号，罗达区" },
-  area: { ar: "وسط المدينة", zh: "市中心" },
-  landmark: { ar: "مقابل حديقة الياسمين، والواجهة مزيّنة بالفوانيس الحمراء", zh: "茉莉花公园对面，门口挂着红灯笼" },
+  address: { ar: "ساحة باب توما", zh: "巴布图马广场" },
+  area: { ar: "دمشق", zh: "大马士革" },
+  landmark: { ar: "على بُعد خطوات من باب توما الأثري، قرب نهر بردى", zh: "距古城多马门几步之遥，靠近巴拉达河" },
   hours: [
     day("10:00", "23:00"), // Sun
     day("10:00", "23:00"),

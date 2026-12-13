@@ -93,8 +93,7 @@ const ar = {
     phone: "الهاتف",
     parking: "المواقف",
     map: {
-      label: (address: string, landmark: string) => `خريطة توضيحية: المتجر في ${address}، ${landmark}`,
-      park: "حديقة الياسمين",
+      label: (address: string, landmark: string) => `خريطة موقع المتجر: ${address}، ${landmark}`,
       open: "افتح في خرائط Google",
     },
     shelf: {
@@ -260,8 +259,7 @@ const zh: Messages = {
     phone: "电话",
     parking: "停车",
     map: {
-      label: (address: string, landmark: string) => `示意地图：门店位于${address}，${landmark}`,
-      park: "茉莉花公园",
+      label: (address: string, landmark: string) => `门店位置地图：${address}，${landmark}`,
       open: "在 Google 地图中打开",
     },
     shelf: {

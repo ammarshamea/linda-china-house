@@ -102,7 +102,7 @@ export default async function VisitPage() {
               </p>
               <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
                 <a
-                  href={mapsDirectionsUrl(site, lang)}
+                  href={mapsDirectionsUrl(lang)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-red px-[22px] text-[15px] font-semibold text-white hover:bg-red-deep"
